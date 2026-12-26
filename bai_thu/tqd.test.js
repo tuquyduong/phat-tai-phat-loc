@@ -1,6 +1,6 @@
 // Báo cáo Tứ Quý Đường: mỗi luật tiền một ca. Số nhỏ, tính tay được.
 import { describe, it, expect } from 'vitest'
-import { baoCao, lanNhap, giaBinhQuan, vonMonLamSan, dangGiu, hangCho, ngayLech } from '../src/lib/tqd'
+import { baoCao, lanNhap, giaBinhQuan, vonMonLamSan, dangGiu, hangCho, ngayLech, khoTrongKy } from '../src/lib/tqd'
 
 const N = '2026-12-10'
 const dt = o => ({ ngay: N, ho: 1, so_don: 1, don_huy: 0, doanh_thu: 0, giam: 0, phi_ship: 0, hoan: 0, tien_mat: 0, chuyen_khoan: 0, tru_tai_khoan: 0, san: 0, phi_giao_that: 0, phi_huy_giao: 0, giam_san: 0, tien_goi: 0, ...o })
@@ -99,5 +99,29 @@ describe('Tiền khách, hàng chờ, tự kiểm', () => {
     const ban = [{ ngay: N, ho: 1, doanh_thu: 100 }]
     expect(ngayLech({ ...rong(), ban, doanhThu: [dt({ doanh_thu: 105, giam: 10, phi_ship: 15 })] })).toEqual([])
     expect(ngayLech({ ...rong(), ban, doanhThu: [dt({ doanh_thu: 90 })] })).toEqual([{ ngay: N, ho: 1, lech: 10 }])
+  })
+})
+
+describe('Kho nguyên liệu trong kỳ', () => {
+  const kho = {
+    phieuNhap: [{ ngay: '2026-11-20', ma_nl: 1, so_luong: 1000 }, { ngay: '2026-12-05', ma_nl: 1, so_luong: 500 }, { ngay: '2027-01-02', ma_nl: 1, so_luong: 9 }],
+    tieuHao: [{ ngay: '2026-11-25', ma_nl: 1, loai: 'ban', luong: 100 }, { ngay: '2026-12-06', ma_nl: 1, loai: 'ban', luong: 200 }, { ngay: '2026-12-06', ma_nl: 1, loai: 'pha_che', luong: 50 },
+      { ngay: '2026-12-07', ma_nl: 1, loai: 'kiem_ke', luong: -10 }, { ngay: '2026-12-08', ma_nl: 1, loai: 'xuat_chi_mai', luong: 300 }, { ngay: '2027-01-03', ma_nl: 1, loai: 'ban', luong: 9 }],
+  }
+  it('đầu kỳ + nhập − dùng − xuất sang Chi Mai = còn; xuất sang Chi Mai không tính là quán dùng', () => {
+    expect(khoTrongKy(kho, '2026-12-01', '2026-12-31')).toEqual([{ ma_nl: 1, dau: 900, nhap: 500, ban: 200, pha_che: 50, hao_hut: 0, kiem_ke: -10, xuat_chi_mai: 300, dung: 240, con: 860 }])
+  })
+  it('cuối tháng này = đầu tháng sau', () => {
+    const [a] = khoTrongKy(kho, '2026-12-01', '2026-12-31'), [b] = khoTrongKy(kho, '2027-01-01', '2027-01-31')
+    expect(b.dau).toBe(a.con)
+  })
+})
+
+describe('Ngày bắt đầu bán thật', () => {
+  it('tháng khai trương không cộng đơn thử trước ngày bắt đầu, ở cả doanh thu, món, khách nạp', async () => {
+    const { taiSo } = await import('../demo/nguonMau')
+    const d = await taiSo(), ca = baoCao(d.so, { ...d, tuNgay: '2026-12-21' }, '2026-12-01', '2026-12-31', '2026-12-26'), dung = baoCao(d.so, { ...d, tuNgay: '' }, '2026-12-21', '2026-12-31', '2026-12-26')
+    expect([ca.doanhThu, ca.chiPhi, ca.khach.nap, ca.mon.length]).toEqual([dung.doanhThu, dung.chiPhi, dung.khach.nap, dung.mon.length])
+    expect(ca.doanhThu).toBeLessThan(baoCao(d.so, { ...d, tuNgay: '' }, '2026-12-01', '2026-12-31', '2026-12-26').doanhThu)
   })
 })

@@ -11,6 +11,8 @@ export function MemoGiu({ children }) {
     if (dich === 'chi') await bam(nut('Chi phí'))
     if (dich === 'tm') await bam(nut('Tiền mặt'))
     if (dich === 'tk') await bam(nut('Tài khoản'))
+    if (dich === 'ds') { await bam(nut('Tài khoản')); await bam(nut('Đối soát')) }
+    if (dich === 'dung') { await bam(nut('Theo tháng')); await bam(() => { const b = [...document.querySelectorAll('h3')].find(h => h.textContent.includes('dùng gì')); return b && { click: () => window.scrollTo(0, b.getBoundingClientRect().top + scrollY - 64) } }) }
     if (dich === 'khach') await bam(nut('Đang giữ của khách'))
   })() }, [])
   return children

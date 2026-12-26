@@ -60,13 +60,18 @@ function dung() {
   return so
 }
 
-const kho = { so: dung(), gia: { 'pn:3': 850 }, coDinh: [{ ten: 'Tiền nhà', thang: 8000000 }, { ten: 'Lương nhân viên', thang: 7000000 }, { ten: 'Điện, nước, mạng', thang: 1500000 }, { ten: 'Khác', thang: 0 }], daNhan: {}, moc: [{ ho: 1, ngay: '2026-12-20', so_du: 38500000, da_vao: 0 }, { ho: 2, ngay: '2026-12-20', so_du: 6200000, da_vao: 0 }], goiY: { 1: 'l1' }, layLuc: '14:20 hôm nay' }
+const kho = { so: dung(), gia: { 'pn:3': 850 }, coDinh: [{ ten: 'Tiền nhà', thang: 8000000 }, { ten: 'Lương nhân viên', thang: 7000000 }, { ten: 'Điện, nước, mạng', thang: 1500000 }, { ten: 'Khác', thang: 0 }], daNhan: {}, moc: [{ id: 'a', ho: 1, ngay: '2026-12-20', luc: '2026-12-20T14:00:00.000Z', so_du: 38500000, da_vao: 0, chenh: -5000000 }, { id: 'b', ho: 2, ngay: '2026-12-20', luc: '2026-12-20T14:01:00.000Z', so_du: 6200000, da_vao: 0, chenh: 0 }],
+  ghi: [{ id: 'g1', ho: 1, ngay: '2026-12-20', luc: '2026-12-20T13:59:59.999Z', chieu: 'di', so: 5000000, viec: 'Nhập hàng', ghi_chu: 'Ghi lúc đối soát' }, { id: 'g2', ho: 1, ngay: '2026-12-22', luc: '2026-12-22T03:00:00.000Z', chieu: 'di', so: 8000000, viec: 'Tiền nhà', ghi_chu: '' }, { id: 'g3', ho: 1, ngay: '2026-12-24', luc: '2026-12-24T03:00:00.000Z', chieu: 'di', so: 1450000, viec: 'Nhập hàng', ghi_chu: 'Trà phổ nhĩ' }], tuNgay: TU, goiY: { 1: 'l1' }, layLuc: '14:20 hôm nay' }
 export const tinhHuong = { loi: false }
 const cho = ms => new Promise(r => setTimeout(r, ms))
-export const taiSo = async () => ({ ...kho, tuNgay: TU, gia: { ...kho.gia }, daNhan: { ...kho.daNhan }, moc: [...kho.moc], lab: [{ id: 'l1', name: 'Trà phổ nhĩ chín' }, { id: 'l2', name: 'Táo đỏ Tân Cương' }, { id: 'l3', name: 'Kỷ tử' }, { id: 'l4', name: 'Hoa cúc' }] })
+export const taiSo = async () => ({ ...kho, gia: { ...kho.gia }, daNhan: { ...kho.daNhan }, moc: [...kho.moc], ghi: [...kho.ghi], lab: [{ id: 'l1', name: 'Trà phổ nhĩ chín' }, { id: 'l2', name: 'Táo đỏ Tân Cương' }, { id: 'l3', name: 'Kỷ tử' }, { id: 'l4', name: 'Hoa cúc' }] })
 export const laySo = async () => { await cho(1400); if (tinhHuong.loi) throw new Error('POS không trả lời, thử lại sau vài phút.'); const d = new Date(); kho.layLuc = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} hôm nay` }
 export const luuGia = async v => { Object.assign(kho.gia, v) }
 export const luuCoDinh = async v => { kho.coDinh = v }
-export const luuMoc = async v => { kho.moc = v }
+let dem = 0
+export const luuDoiSoat = async (moc, ghi) => { kho.moc.push({ ...moc, id: 'm' + ++dem }); if (ghi) kho.ghi.push({ ...ghi, id: 'x' + ++dem }) }
+export const themGhi = async g => { kho.ghi.push({ ...g, id: 'x' + ++dem }) }
+export const xoaGhi = async id => { kho.ghi = kho.ghi.filter(g => g.id !== id) }
+export const luuTuNgay = async n => { kho.tuNgay = n }
 export const nhanHang = async h => { kho.daNhan[h.ma] = (kho.daNhan[h.ma] || 0) + h.con }
 if (typeof window !== 'undefined') window.addEventListener('message', e => { if (e.data?.loai === 'tinh-huong') tinhHuong.loi = !!e.data.loi })
