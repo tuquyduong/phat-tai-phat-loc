@@ -9,6 +9,8 @@ export function MemoGiu({ children }) {
     await bam(nut('Tứ Quý Đường · Báo cáo'))
     if (dich === 'thang') await bam(nut('Theo tháng'))
     if (dich === 'chi') await bam(nut('Chi phí'))
+    if (dich === 'tm') await bam(nut('Tiền mặt'))
+    if (dich === 'tk') await bam(nut('Tài khoản'))
     if (dich === 'khach') await bam(nut('Đang giữ của khách'))
   })() }, [])
   return children

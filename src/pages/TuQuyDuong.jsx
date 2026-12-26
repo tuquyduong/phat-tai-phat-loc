@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useToast } from '../components/Toast'
 import { getTodayString } from '../lib/helpers'
 import { baoCao, dangGiu, hangCho, congNgay, soNgayThang, donViHien, LOAI } from '../lib/tqd'
+import { tienMat, taiKhoan, ghiSoDu } from '../lib/tqdTien'
 import * as nguon from '../lib/tqdNguon'
 
 const nhom = n => String(Math.abs(Math.round(n || 0))).replace(/\B(?=(\d{3})+$)/g, '.')
@@ -111,6 +112,66 @@ function NhanHang({ h, n, lab, nhan }) {
   )
 }
 
+// ── Tiền mặt trong két ──
+function TienMat({ M, kieu, denGi }) {
+  const k = M.ket
+  if (!k) return <p className="text-sm text-gray-500 py-6 text-center">Chưa có số tiền mặt {denGi}.</p>
+  const Vao = <>
+    <Dong ten="Khách trả tiền mặt" so={'+ ' + tien(M.ban)} />
+    {M.nap > 0 && <Dong ten="Khách nạp bằng tiền mặt" so={'+ ' + tien(M.nap)} />}
+    {M.tra_ra > 0 && <Dong ten="Trả lại khách" so={tru(M.tra_ra)} />}
+  </>
+  if (kieu === 'thang') return <>
+    {Vao}<Dong ten="Tiền mặt thu được" dam so={tien(M.rong)} />
+    <Dong ten="Bạn đã lấy ra khỏi két" so={tien(M.layRa)} />
+    <Dong ten="Đếm két bị lệch" phu={`${M.soNgayLech} ngày lệch`} so={M.lech ? (M.lech > 0 ? '+ ' : '− ') + nhom(M.lech) + 'đ' : 'Không lệch'} mau={M.lech < 0 ? 'text-red-600' : ''} />
+    <TieuDe>Từng ngày</TieuDe>
+    <div className="grid grid-cols-4 text-xs text-gray-500 py-1 text-right"><span className="text-left">Ngày</span><span>Thu</span><span>Lấy ra</span><span>Đếm két</span></div>
+    {[...M.tungNgay].reverse().map(x => (
+      <div key={x.ngay} className="grid grid-cols-4 items-center min-h-[38px] border-t border-gray-100 text-[13px] text-right tabular-nums text-gray-700">
+        <span className="text-left">{ngayGon(x.ngay)}</span><span>{nhom(x.rong)}</span><span>{x.layRa == null ? '' : nhom(x.layRa)}</span>
+        <b className={x.chenh == null ? 'text-amber-700 font-semibold' : x.chenh < 0 ? 'text-red-600' : 'text-green-700'}>{x.chenh == null ? 'chưa đếm' : x.chenh === 0 ? 'khớp' : (x.chenh > 0 ? '+' : '−') + nhom(x.chenh)}</b>
+      </div>
+    ))}
+  </>
+  return <>
+    <Dong ten="Đầu ngày trong két có" so={k.dau_ngay == null ? 'chưa rõ' : tien(k.dau_ngay)} />
+    {Vao}
+    <Dong ten="Trong két phải có" dam so={k.so_theo_so == null ? 'chưa rõ' : tien(k.so_theo_so)} />
+    {k.so_dem == null ? <p className="mt-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm px-3 py-2">Chưa đếm két {denGi}. Đếm ở POS xong, lấy số lại là thấy khớp hay lệch.</p> : <>
+      <Dong ten="Đếm thật" phu={k.chenh === 0 ? 'Khớp với sổ' : k.chenh == null ? null : `${k.chenh < 0 ? 'Thiếu' : 'Thừa'} ${tien(Math.abs(k.chenh))} so với sổ`} so={tien(k.so_dem)} mau={k.chenh < 0 ? 'text-red-600' : ''} />
+      <Dong ten="Bạn lấy ra" so={tru(M.layRa)} />
+      <Dong ten="Để lại trong két" dam so={tien(k.de_lai)} />
+    </>}
+  </>
+}
+
+// ── Tiền trong tài khoản ngân hàng ──
+function TaiKhoan({ T, kieu, homNayNe, denGi, luu }) {
+  const [ho, setHo] = useState(null), [o, setO] = useState('')
+  if (ho) return <>
+    <p className="text-sm text-gray-700 pt-3 pb-2">Mở app ngân hàng của <b>{TEN_HO[ho]}</b>, xem số dư rồi gõ vào đây.</p>
+    <O value={o} onChange={setO} duoi="đ" nhan={'Số dư thật ' + TEN_HO[ho]} placeholder="Số dư thật" />
+    <NutXanh disabled={!o} onClick={() => luu(ho, +o.replace(/\./g, ''))}>Lưu số dư</NutXanh>
+    <button onClick={() => { setHo(null); setO('') }} className="w-full min-h-[44px] text-sm text-gray-500">Quay lại</button>
+  </>
+  return <>
+    <Dong ten="Khách trả chuyển khoản" so={'+ ' + tien(T.ban)} />
+    {T.nap > 0 && <Dong ten="Khách nạp bằng chuyển khoản" so={'+ ' + tien(T.nap)} />}
+    {T.san_ve > 0 && <Dong ten="Kênh giao đồ ăn chuyển về" so={'+ ' + tien(T.san_ve)} />}
+    {T.tra_ra > 0 && <Dong ten="Chuyển trả khách" so={tru(T.tra_ra)} />}
+    <Dong ten={'Vào tài khoản ' + denGi} dam so={tien(T.rong)} />
+    <TieuDe>Số dư từng tài khoản</TieuDe>
+    {T.ho.map(h => <Dong key={h.ho} ten={TEN_HO[h.ho]} phu={h.du ? `Số bạn ghi ngày ${ngayGon(h.du.moc.ngay)} + tiền khách chuyển từ đó` : 'Bấm để ghi số dư lần đầu'} so={h.du ? tien(h.du.so_du) : 'chưa ghi'} onClick={homNayNe ? () => { setHo(h.ho); setO('') } : null} />)}
+    {T.tongDu != null && <Dong ten="Cộng" dam so={tien(T.tongDu)} />}
+    <p className="text-xs text-gray-500 pt-2 leading-relaxed">POS chỉ biết tiền khách chuyển vào, không biết tiền bạn tự chuyển đi. Bạn vừa chuyển tiền đi thì bấm vào tài khoản đó, ghi lại số dư thật.</p>
+    {kieu === 'thang' && <><TieuDe>Từng ngày</TieuDe>
+      <div className="grid grid-cols-4 text-xs text-gray-500 py-1 text-right"><span className="text-left">Ngày</span><span>TQĐ</span><span>Sami 15</span><span>Cộng</span></div>
+      {[...T.tungNgay].reverse().map(x => <div key={x.ngay} className="grid grid-cols-4 items-center min-h-[38px] border-t border-gray-100 text-[13px] text-right tabular-nums text-gray-700"><span className="text-left">{ngayGon(x.ngay)}</span>{x.ho.map((v, i) => <span key={i}>{nhom(v)}</span>)}<b>{nhom(x.ho.reduce((a, b) => a + b, 0))}</b></div>)}
+    </>}
+  </>
+}
+
 export default function TuQuyDuong({ onBack }) {
   const toast = useToast()
   const [dl, setDl] = useState(null)                              // { so, gia, coDinh, daNhan, lab, goiY, layLuc }
@@ -134,6 +195,8 @@ export default function TuQuyDuong({ onBack }) {
   const thang = ngay.slice(0, 7), dau = thang + '-01', cuoi = `${thang}-${String(soNgayThang(ngay)).padStart(2, '0')}`
   const [tu, den] = kieu === 'ngay' ? [ngay, ngay] : [dau, cuoi]
   const R = useMemo(() => dl && baoCao(dl.so, dl, tu, den, homNay), [dl, tu, den, homNay])
+  const M = useMemo(() => dl && tienMat(dl.so, tu, den), [dl, tu, den])
+  const T = useMemo(() => dl && taiKhoan(dl.so, dl.moc, tu, den), [dl, tu, den])
   const giu = useMemo(() => dl && dangGiu(dl.so, den < homNay ? den : homNay), [dl, den, homNay])
   const tungNgay = useMemo(() => {
     if (!dl || kieu !== 'thang') return []
@@ -200,6 +263,11 @@ export default function TuQuyDuong({ onBack }) {
       <Dong ten="Đang giữ" dam so={tien(giu.tong)} />
       <p className="text-xs text-gray-500 pt-2 leading-relaxed">Tiền này chưa phải doanh thu. Khi khách uống mới tính vào doanh thu ngày đó.</p>
     </>],
+    tm: () => ['Tiền mặt ' + goi, <TienMat M={M} kieu={kieu} denGi={goi} />],
+    tk: () => ['Tiền trong tài khoản ' + goi, <TaiKhoan T={T} kieu={kieu} denGi={goi} homNayNe={den >= homNay} luu={async (ho, that) => {
+      const g = ghiSoDu(dl.so, dl.moc, ho, homNay, that)
+      try { await nguon.luuMoc(g.moc); setDl(await nguon.taiSo()); setMo(null); toast.success('Đã lưu số dư.' + (g.chenh ? ` ${g.chenh < 0 ? 'Ít' : 'Nhiều'} hơn sổ ${nhom(g.chenh)}đ` : '')) } catch (e) { toast.error(e.message) }
+    }} />],
     codinh: () => ['Chi phí cố định', <CoDinh ds={dl.coDinh} luu={v => ghi(() => nguon.luuCoDinh(v), 'Đã lưu.')} />],
     gia: () => ['Giá nhập · ' + nl(mo.id).ten, <GiaNhap key={mo.id} n={nl(mo.id)} lan={R.lan.get(mo.id) || []} bq={R.bq.get(mo.id)} luu={v => ghi(() => nguon.luuGia(v), 'Đã lưu giá.')} />],
     nhan: () => { const h = cho.find(x => x.ma === mo.id); return ['Nhập vào kho Lab', h && <NhanHang h={{ ...h, goi_y: dl.goiY?.[h.ma_nl] }} n={nl(h.ma_nl)} lab={dl.lab} nhan={(x, l) => ghi(() => nguon.nhanHang(x, l), 'Đã nhập vào Lab.')} />] },
@@ -242,6 +310,17 @@ export default function TuQuyDuong({ onBack }) {
               <Dong ten="Chi phí" phu={`Nguyên liệu ${tien(C.nguyenLieu)}`} so={tru(R.chiPhi)} onClick={() => setMo({ loai: 'chi' })} />
             </div>
           </The>
+
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            {[['tm', '💵 Tiền mặt', M.trongKet, M.rong, M.ket && M.ket.so_dem == null ? 'theo sổ, chưa đếm' : 'để lại trong két'], ['tk', '🏦 Tài khoản', T.tongDu, T.rong, 'hai tài khoản']].map(([k, t, co, vao, phu]) => (
+              <button key={k} onClick={() => setMo({ loai: k })} className="text-left bg-white border border-gray-100 shadow-sm rounded-xl px-3.5 py-3 active:bg-gray-50">
+                <span className="block text-xs text-gray-600 font-semibold">{t}</span>
+                <b className="block text-[17px] leading-snug text-gray-800 tabular-nums">{co == null ? 'chưa ghi' : tien(co)}</b>
+                <span className="block text-[11.5px] text-gray-500 leading-snug">{phu}</span>
+                <span className="block text-xs text-green-700 font-semibold mt-1 tabular-nums">{vao < 0 ? '−' : '+'} {nhom(vao)}đ {kieu === 'ngay' ? (ngay === homNay ? 'hôm nay' : 'trong ngày') : 'trong tháng'}</span>
+              </button>
+            ))}
+          </div>
 
           <button onClick={() => setMo({ loai: 'khach' })} className="w-full text-left bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-3 flex items-center gap-3 active:bg-blue-100">
             <span className="flex-1"><span className="block text-xs text-blue-700">Khách nạp {goi}</span><b className="text-lg text-blue-900 tabular-nums">{tien(R.khach.nap)}</b></span>

@@ -10,8 +10,9 @@ const MON = [[101, 'Trà Sữa Phổ Nhĩ', 45000, 12, { 1: 6, 4: 150, 6: 15, 11
 const ME = { 201: { 8: 180, 9: 130, 11: 1 }, 202: { 10: 40, 6: 18 } }
 
 function dung() {
-  const so = { nguyenLieu: NL.map(([ma_nl, ten, don_vi_luu]) => ({ ma: 'nl:' + ma_nl, ma_nl, ten, don_vi_luu, nhom: null, dang_dung: 1 })), tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [] }
+  const so = { nguyenLieu: NL.map(([ma_nl, ten, don_vi_luu]) => ({ ma: 'nl:' + ma_nl, ma_nl, ten, don_vi_luu, nhom: null, dang_dung: 1 })), tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [], tien: [], ket: [] }
   const ngayDung = {}
+  let trongKet = null
   for (let n = TU, i = 0; n <= NAY; n = congNgay(n, 1), i++) {
     const thu = new Date(n + 'T00:00:00').getDay(), dong = (thu === 0 || thu === 6 ? 1.45 : 1) * (0.82 + ngau(n) * 0.4), hao = {}, haiHo = n >= '2026-12-20'
     const them = (nl, loai, l, ho = null) => { const k = nl + '|' + loai + '|' + ho; hao[k] = (hao[k] || 0) + l }
@@ -32,8 +33,15 @@ function dung() {
       const dt = tienMon + goi - giam + ship, tk = Math.round(tienMon * (.08 + ngau(n + 'tk' + ho) * .12) / 1000) * 1000, ck = Math.round((dt - tk) * .62 / 1000) * 1000
       so.doanhThu.push({ ma: `dt:${n}:${ho}`, ngay: n, ho, so_don: Math.round(tienMon / 62000), don_huy: 0, doanh_thu: dt, giam, phi_ship: ship, hoan: ngau(n + 'hoan') > .88 && ho === 1 ? 42000 : 0, tien_mat: dt - tk - ck, chuyen_khoan: ck, tru_tai_khoan: tk, san: 0, con_no: 0, lam_tron: 0, tien_thoi: 0, phi_giao_that: chuyen * 19000, phi_huy_giao: 0, giam_san: 0, tien_goi: goi })
       const nap = Math.round(ngau(n + 'nap' + ho) * 4) * 200000 + (ho === 1 ? 300000 : 0)
+      const napTM = Math.round(nap * .4 / 100000) * 100000
+      so.tien.push({ ngay: n, ho, cach: 'tien_mat', ban: dt - tk - ck, nap: napTM, san_ve: 0, tra_ra: ngau(n + 'hoan') > .88 && ho === 1 ? 42000 : 0 })
+      so.tien.push({ ngay: n, ho, cach: 'chuyen_khoan', ban: ck, nap: nap - napTM, san_ve: 0, tra_ra: 0 })
       so.vi.push({ ma: `vi:${n}:${ho}`, ngay: n, ho, nap: nap * 1.1, tieu: tk, vao_that: nap, ra_that: Math.round(tk * .93 / 1000) * 1000 })
     }
+    const vao = so.tien.filter(t => t.ngay === n && t.cach === 'tien_mat').reduce((x, t) => x + t.ban + t.nap - t.tra_ra, 0)
+    const dau_ngay = i ? trongKet : 500000, so_theo_so = dau_ngay + vao, daDem = n < NAY && n !== '2026-12-15', chenh = !daDem ? null : n === '2026-12-23' ? -20000 : n === '2026-12-13' ? 5000 : 0
+    so.ket.push({ ngay: n, dau_ngay, so_theo_so, so_dem: daDem ? so_theo_so + chenh : null, chenh, de_lai: daDem ? 500000 : null })
+    trongKet = daDem ? 500000 : so_theo_so
     if (n > '2026-12-08') so.goi.push({ ma: `goi:${n}:1:1:giao`, ngay: n, ho: 1, ho_ban: 1, loai: 'giao', so_luot: 1, gia_tri: 45000 })
     for (const [mon_id, sl] of [[201, 8], [202, 12]]) {
       const ra = Math.max(ngayDung[n]?.[mon_id] || 0, Math.round(sl * dong)), mon = MON.find(m => m[0] === mon_id)[1]
@@ -52,12 +60,13 @@ function dung() {
   return so
 }
 
-const kho = { so: dung(), gia: { 'pn:3': 850 }, coDinh: [{ ten: 'Tiền nhà', thang: 8000000 }, { ten: 'Lương nhân viên', thang: 7000000 }, { ten: 'Điện, nước, mạng', thang: 1500000 }, { ten: 'Khác', thang: 0 }], daNhan: {}, goiY: { 1: 'l1' }, layLuc: '14:20 hôm nay' }
+const kho = { so: dung(), gia: { 'pn:3': 850 }, coDinh: [{ ten: 'Tiền nhà', thang: 8000000 }, { ten: 'Lương nhân viên', thang: 7000000 }, { ten: 'Điện, nước, mạng', thang: 1500000 }, { ten: 'Khác', thang: 0 }], daNhan: {}, moc: [{ ho: 1, ngay: '2026-12-20', so_du: 38500000, da_vao: 0 }, { ho: 2, ngay: '2026-12-20', so_du: 6200000, da_vao: 0 }], goiY: { 1: 'l1' }, layLuc: '14:20 hôm nay' }
 export const tinhHuong = { loi: false }
 const cho = ms => new Promise(r => setTimeout(r, ms))
-export const taiSo = async () => ({ ...kho, tuNgay: TU, gia: { ...kho.gia }, daNhan: { ...kho.daNhan }, lab: [{ id: 'l1', name: 'Trà phổ nhĩ chín' }, { id: 'l2', name: 'Táo đỏ Tân Cương' }, { id: 'l3', name: 'Kỷ tử' }, { id: 'l4', name: 'Hoa cúc' }] })
+export const taiSo = async () => ({ ...kho, tuNgay: TU, gia: { ...kho.gia }, daNhan: { ...kho.daNhan }, moc: [...kho.moc], lab: [{ id: 'l1', name: 'Trà phổ nhĩ chín' }, { id: 'l2', name: 'Táo đỏ Tân Cương' }, { id: 'l3', name: 'Kỷ tử' }, { id: 'l4', name: 'Hoa cúc' }] })
 export const laySo = async () => { await cho(1400); if (tinhHuong.loi) throw new Error('POS không trả lời, thử lại sau vài phút.'); const d = new Date(); kho.layLuc = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} hôm nay` }
 export const luuGia = async v => { Object.assign(kho.gia, v) }
 export const luuCoDinh = async v => { kho.coDinh = v }
+export const luuMoc = async v => { kho.moc = v }
 export const nhanHang = async h => { kho.daNhan[h.ma] = (kho.daNhan[h.ma] || 0) + h.con }
 if (typeof window !== 'undefined') window.addEventListener('message', e => { if (e.data?.loai === 'tinh-huong') tinhHuong.loi = !!e.data.loi })
