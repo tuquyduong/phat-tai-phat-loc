@@ -11,6 +11,7 @@ const Expenses = lazy(() => import('./pages/Expenses'))
 const Lab      = lazy(() => import('./pages/Lab'))
 const Jewelry  = lazy(() => import('./pages/Jewelry'))
 const Viec     = lazy(() => import('./pages/Viec'))
+const TuQuyDuong = lazy(() => import('./pages/TuQuyDuong'))
 import OfflineBadge from './components/OfflineBadge'
 import { onFresh, clearOffline } from './lib/offline'
 import { supabase } from './lib/supabase'
@@ -110,6 +111,8 @@ export default function AppShell() {
         return <Expenses />
       case 'lab':
         return <Lab openTarget={deepLink?.tab === 'lab' ? deepLink : null} onTargetDone={doneDeepLink} />
+      case 'tqd':
+        return <TuQuyDuong onBack={() => setActiveModule('home')} />
       case 'jewelry':
         return <Jewelry openTarget={deepLink?.tab === 'jewelry' ? deepLink : null} onTargetDone={doneDeepLink} />
       case 'viec':
@@ -131,7 +134,7 @@ export default function AppShell() {
         </Suspense>
         <OfflineBadge/>
         <BottomTabs
-          activeTab={activeModule}
+          activeTab={activeModule === 'tqd' ? 'home' : activeModule}
           onTabChange={setActiveModule}
           activeModules={activeModules}
         />

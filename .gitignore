@@ -23,3 +23,6 @@ npm-debug.log*
 
 # Cache
 .cache/
+
+# Bản demo
+demo_dist/
