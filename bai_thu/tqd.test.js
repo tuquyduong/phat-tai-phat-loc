@@ -52,11 +52,13 @@ describe('Chi phí', () => {
     expect(bc({ doanhThu: [dt({ doanh_thu: 50000, phi_ship: 15000, phi_giao_that: 22000, phi_huy_giao: 3000 })] }).conLai).toBe(25000)
   })
   it('chi phí cố định chia đều theo ngày, tháng đang chạy chỉ tính ngày đã qua', () => {
-    const coDinh = [{ ten: 'Nhà', thang: 3100000 }]
+    const coDinh = { '2026-12': [{ ten: 'Nhà', thang: 3100000 }], '2027-02': [{ ten: 'Nhà', thang: 5600000 }] }
     expect(bc({}, { coDinh }).chiPhi).toBeCloseTo(100000, 6)
     expect(bc({}, { coDinh }, '2026-12-01', '2026-12-31', '2026-12-10').chiPhi).toBeCloseTo(1000000, 6)
     expect(bc({}, { coDinh }, '2026-12-01', '2026-12-31', '2027-01-05').chiPhi).toBeCloseTo(3100000, 6)
     expect(bc({}, { coDinh, tuNgay: '2026-12-06' }, '2026-12-01', '2026-12-31', '2026-12-10').chiPhi).toBeCloseTo(500000, 6)
+    expect(bc({}, { coDinh }, '2027-01-01', '2027-01-31', '2027-03-01').chiPhi).toBeCloseTo(3100000, 6)      // tháng 1 chưa ghi: theo tháng 12
+    expect(bc({}, { coDinh }, '2027-02-01', '2027-02-28', '2027-03-01').chiPhi).toBeCloseTo(5600000, 6)
   })
 })
 

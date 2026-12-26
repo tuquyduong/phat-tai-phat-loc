@@ -13,7 +13,7 @@ const DB = 'chimai-offline', STORE = 'r'
 const STARTUP_MS = 10000
 const T0 = Date.now()
 // Các hàm rpc CHỈ ĐỌC được phép nhớ (rpc khác có thể là ghi → không bao giờ nhớ)
-const READ_RPC = ['expense_totals', 'expense_running_totals', 'db_usage']
+const READ_RPC = ['expense_totals', 'expense_running_totals', 'db_usage', 'tqd_doc']
 
 // ---------- IndexedDB tối giản ----------
 let dbp = null

@@ -42,13 +42,35 @@ describe('Tài khoản Linh / Mai', () => {
   })
 })
 
+describe('Tứ Quý Đường · Báo cáo (đọc qua Supabase, không phải bản demo)', () => {
+  const rong = () => ({ dong: {}, cai_dat: {}, gia: {}, moc: [], ghi: [], nhan: {}, noi: {} })
+  const mo = async d => {
+    datLai(phienCua('mai', 'full')); gia.rpc.tqd_doc = d
+    await moApp()
+    const the = () => [...hop.querySelectorAll('button')].find(b => b.textContent.includes('Tứ Quý Đường · Báo cáo'))
+    await cho(the); await act(async () => { the().click() })
+  }
+  it('chưa lấy số lần nào: nhắc bấm Lấy số, không hiện số 0', async () => {
+    await mo(rong()); await cho(() => hop.textContent.includes('Chưa có số nào'))
+    expect(hop.textContent).not.toContain('Còn lại sau chi phí'); expect(loi).toEqual([])
+  })
+  it('POS chưa gửi phần tiền: có báo cáo, ô tiền mặt / tài khoản nói đang chờ, không hiện số sai; mở màn không ghi gì', async () => {
+    const n = new Date().toLocaleDateString('sv-SE')
+    await mo({ ...rong(), cai_dat: { lan_lay: { luc: new Date().toISOString(), ngay: n } }, dong: { '/doanh-thu': [{ ma: 'dt', ngay: n, ho: 1, so_don: 1, don_huy: 0, doanh_thu: 45000, tien_goi: 0, hoan: 0, phi_giao_that: 0, phi_huy_giao: 0, tien_mat: 45000 }],
+      '/tieu-hao': [{ ma: 'th', ngay: n, ho: 1, ma_nl: 99, loai: 'ban', luong: 6 }] } })
+    await cho(() => hop.textContent.includes('Còn lại sau chi phí'))
+    expect(hop.textContent).toContain('45.000đ'); expect(hop.textContent).toContain('khi POS gửi thêm số'); expect(hop.textContent).toContain('Nguyên liệu số 99 chưa có giá')
+    expect(gia.ghi.filter(g => g.viec)).toEqual([]); expect(loi).toEqual([])
+  })
+})
+
 describe('Tài khoản con (Choo, Moon)', () => {
   it('chỉ có tab Việc, không thấy Thu Chi, Lab, Trang sức', async () => {
     datLai(phienCua('choo', 'viec'))
     await moApp()
     await cho(() => !/Đang mở|Đang kết nối/.test(hop.textContent) && hop.textContent.length > 20)
     expect(tab('Thu Chi')).toBeUndefined()
-    expect(hop.textContent).not.toMatch(/Trang sức|Thu Chi|Lab Hub|Sao lưu/)
+    expect(hop.textContent).not.toMatch(/Trang sức|Thu Chi|Lab Hub|Sao lưu|Tứ Quý Đường/)
     expect(loi).toEqual([])
   }, 30000)
 })

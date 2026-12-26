@@ -3,7 +3,7 @@
 // Dữ liệu vào đúng dạng HOP_DONG_CHI_MAI.md bản 2 (kho POS): mỗi mảng là một cửa.
 //   so = { nguyenLieu, tieuHao, ban, doanhThu, phieuNhap, phaChe, goi, vi }
 // Giá bên Chi Mai: gia = { [ma của dòng nhập]: giá thật / đơn vị lưu }
-// Chi phí cố định: coDinh = [{ ten, thang }] — tiền mỗi tháng, chia đều cho số ngày của tháng.
+// Chi phí cố định: coDinh = { 'YYYY-MM': [{ ten, thang }] } — tiền mỗi tháng, chia đều cho số ngày của tháng. Tháng chưa ghi dùng số của tháng ghi gần nhất trước đó.
 // Hai hộ tính gộp (chủ quán 26.12: "2 hộ là 1"), không bù trừ.
 // ============================================
 const tong = (ds, f) => ds.reduce((s, x) => s + (Number(f(x)) || 0), 0)
@@ -73,8 +73,14 @@ export function vonMonLamSan(phaChe, bq) {
 
 export const LOAI = { ban: 'Pha tại quầy', lam_san: 'Món làm sẵn đã bán', hao_hut: 'Hao hụt, hỏng, làm lại', kiem_ke: 'Kiểm kê lệch' }
 
+// Đổi tiền nhà từ tháng này thì các tháng trước giữ số cũ
+export function coDinhCua(coDinh, thang) {
+  const k = Object.keys(coDinh).sort()
+  return coDinh[k.filter(x => x <= thang).at(-1) ?? k[0]] || []
+}
+
 // Báo cáo một khoảng ngày (một ngày hoặc cả tháng)
-export function baoCao(so, { gia = {}, coDinh = [], tuNgay = '' }, tu, den, homNay = den) {
+export function baoCao(so, { gia = {}, coDinh = {}, tuNgay = '' }, tu, den, homNay = den) {
   if (tu < tuNgay) tu = tuNgay                                             // trước ngày bán thật: không tính (đơn thử)
   const { lan, bq } = bangGia(so, gia), ls = vonMonLamSan(so.phaChe, bq)
   const dt = trong(so.doanhThu, tu, den), goi = trong(so.goi, tu, den), vi = trong(so.vi, tu, den)
@@ -106,9 +112,8 @@ export function baoCao(so, { gia = {}, coDinh = [], tuNgay = '' }, tu, den, homN
 
   // ── Chi phí cố định: chia đều theo ngày, chỉ tính từ ngày bắt đầu lấy số tới hôm nay (cộng từng ngày = cả tháng)
   const hetNgay = den < homNay ? den : homNay
-  let soNgay = 0
-  for (let n = tu; n <= hetNgay; n = congNgay(n, 1)) soNgay += 1 / soNgayThang(n)
-  const coDinhKy = tong(coDinh, c => c.thang) * soNgay
+  let coDinhKy = 0
+  for (let n = tu; n <= hetNgay; n = congNgay(n, 1)) coDinhKy += tong(coDinhCua(coDinh, n.slice(0, 7)), c => c.thang) / soNgayThang(n)
 
   const chiPhi = nguyenLieu + giaoHang + coDinhKy
   return {
