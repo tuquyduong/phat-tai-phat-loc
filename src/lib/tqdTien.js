@@ -66,11 +66,12 @@ export function doiSoat(so, tk, noi, ngay, soThat, luc, viec = '') {
   }
 }
 
-// Giờ có hiệu lực của một khoản ghi tay. Hôm đó đã đối soát (ở nơi liên quan) thì theo lời chủ quán: trước hay sau lần đó.
+// Giờ có hiệu lực của một khoản ghi tay. Hôm đó đã đối soát (ở nơi liên quan) thì theo lời chủ quán: cho = 0 là trước lần đầu, 1 là sau lần thứ nhất…, bỏ trống = sau lần cuối.
 export const mocCungNgay = (moc, dsNoi, ngay) => moc.filter(m => m.ngay === ngay && dsNoi.includes(m.ho)).sort(theoLuc)
-export function gioGhi(moc, dsNoi, ngay, homNay, truoc, bayGio) {
-  const ms = mocCungNgay(moc, dsNoi, ngay)
-  if (ms.length && truoc) return truocMot(ms[0].luc)
-  const nen = ngay === homNay ? bayGio : new Date(ngay + 'T12:00:00').toISOString()
-  return ms.length && nen <= ms.at(-1).luc ? new Date(new Date(ms.at(-1).luc).getTime() + 1).toISOString() : nen
+export function gioGhi(moc, dsNoi, ngay, homNay, cho, bayGio) {
+  const ms = mocCungNgay(moc, dsNoi, ngay), i = cho ?? ms.length, sau = m => new Date(new Date(m.luc).getTime() + 1).toISOString()
+  if (ms.length && i === 0) return truocMot(ms[0].luc)
+  if (i < ms.length) return sau(ms[i - 1])
+  const nen = ngay === homNay ? bayGio : new Date(ngay + 'T12:00:00+07:00').toISOString()
+  return ms.length && nen <= ms.at(-1).luc ? sau(ms.at(-1)) : nen
 }

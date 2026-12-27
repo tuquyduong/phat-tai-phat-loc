@@ -13,6 +13,10 @@ const trong = (ds, tu, den) => ds.filter(d => d.ngay >= tu && d.ngay <= den)
 export const HIEN = { g: ['kg', 1000], ml: ['lít', 1000] }
 export const donViHien = dv => HIEN[dv] || [dv, 1]
 
+// Hôm nay theo giờ Việt Nam, dù điện thoại đang để múi giờ nào
+export const homNayVN = (ms = Date.now()) => new Date(ms + 7 * 36e5).toISOString().slice(0, 10)
+export const gioVN = iso => new Date(Date.parse(iso) + 7 * 36e5).toISOString().slice(11, 16)
+
 export const soNgayThang = ngay => { const [y, m] = ngay.split('-').map(Number); return new Date(y, m, 0).getDate() }
 
 // Các lần nhập của từng nguyên liệu, kèm giá đang dùng.
@@ -37,7 +41,7 @@ export function giaBinhQuan(ds = []) {
 
 export function bangGia(so, gia) {
   const lan = lanNhap(so.phieuNhap, gia), bq = new Map()
-  for (const n of so.nguyenLieu) bq.set(n.ma_nl, giaBinhQuan(lan.get(n.ma_nl)))
+  for (const n of so.nguyenLieu) bq.set(n.ma_nl, giaBinhQuan(lan.get(n.ma_nl)) ?? gia['nl:' + n.ma_nl] ?? null)      // chưa có lần nhập nào có giá: dùng giá chung bạn gõ
   return { lan, bq }
 }
 
@@ -68,7 +72,16 @@ export function vonMonLamSan(phaChe, bq) {
     nho.set(id, r)
     return r
   }
-  return { von: new Map([...theoMon.keys()].map(id => [id, tinh(id)])), lamSan: new Set(theoMon.keys()) }
+  // Vì sao một món chưa tính được: nguyên liệu nào thiếu giá (dò cả món làm sẵn nằm trong món), hay chưa có phiếu nào ghi số phần làm ra
+  const viSao = (id, nl = new Set(), mon = new Set(), qua = new Set()) => {
+    if (qua.has(id)) return { nl, mon }
+    qua.add(id)
+    const t = theoMon.get(id)
+    if (!t || !(t.ra > 0)) { mon.add(id); return { nl, mon } }
+    for (const d of t.dong) if (d.ma_nl == null) viSao(d.tp_mon_id, nl, mon, qua); else if (bq.get(d.ma_nl) == null) nl.add(d.ma_nl)
+    return { nl, mon }
+  }
+  return { von: new Map([...theoMon.keys()].map(id => [id, tinh(id)])), lamSan: new Set(theoMon.keys()), viSao }
 }
 
 export const LOAI = { ban: 'Pha tại quầy', lam_san: 'Món làm sẵn đã bán', hao_hut: 'Hao hụt, hỏng, làm lại', kiem_ke: 'Kiểm kê lệch' }
@@ -110,7 +123,11 @@ export function baoCao(so, { gia = {}, coDinh = {}, tuNgay = '' }, tu, den, homN
   }
   // Món làm sẵn bỏ đi (hỏng, hết hạn, làm lại…) và kiểm kê thiếu trong tủ: nấu ra mà không bán được nên phải tính tiền riêng
   for (const b of trong(so.monBo, tu, den)) { const v = ls.von.get(b.mon_id); if (v == null) monThieu.add(b.mon_id); else nl[b.loai === 'kiem_ke' ? 'kiem_ke' : 'hao_hut'] += b.so_phan * v }
-  for (const id of monThieu) for (const d of so.phaChe) if (d.mon_id === id && d.ma_nl != null && bq.get(d.ma_nl) == null) thieu.add(d.ma_nl)
+  const chuaTinh = new Map(), tenMon = id => [...so.ban, ...so.monBo, ...so.phaChe].find(x => x.mon_id === id)?.mon || 'Món số ' + id
+  for (const id of monThieu) { const v = ls.viSao(id); v.nl.forEach(x => thieu.add(x)); v.mon.forEach(x => chuaTinh.set(x, tenMon(x))) }
+  // Món bán ra mà POS không có công thức, cũng chưa có phiếu pha chế: chi phí của món đó đang bằng 0
+  const coCT = new Set(so.congThuc.map(c => c.mon_id))
+  if (coCT.size) for (const m of mon.values()) if (!m.lamSan && !coCT.has(m.mon_id)) chuaTinh.set(m.mon_id, m.ten)
   const nguyenLieu = nl.ban + nl.lam_san + nl.hao_hut + nl.kiem_ke
   const giaoHang = tong(dt, d => d.phi_giao_that) + tong(dt, d => d.phi_huy_giao)
 
@@ -129,7 +146,7 @@ export function baoCao(so, { gia = {}, coDinh = {}, tuNgay = '' }, tu, den, homN
     },
     chiTietChi: { nguyenLieu, nl, giaoHang, coDinh: coDinhKy },
     khach: { nap: tong(vi, v => v.vao_that), tieu: tong(vi, v => v.ra_that) },
-    thieuGia: [...thieu], mon: [...mon.values()].sort((a, b) => b.tien - a.tien), bq, lan, vonLamSan: ls.von,
+    thieuGia: [...thieu], chuaTinh: [...chuaTinh].map(([id, ten]) => ({ id, ten })), mon: [...mon.values()].sort((a, b) => b.tien - a.tien), bq, lan, vonLamSan: ls.von,
   }
 }
 
@@ -138,21 +155,25 @@ export function congNgay(iso, n) {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 }
 
-// Tiền khách trả trước mà quán đang giữ, tính tới hết ngày `den`. Có dòng POS chụp (/giu-khach) thì bắt đầu từ dòng gần nhất, đúng từng đồng với Sổ sách POS,
-// rồi cộng phần thay đổi của các ngày sau dòng đó. Chưa có dòng nào thì cộng từ ngày đầu (lệch vài khoản POS chỉnh tay).
+// Tiền khách trả trước mà quán đang giữ, tính tới hết ngày `den`. Có số POS chụp (/giu-khach) thì lấy lần chụp MỚI NHẤT, đúng từng đồng với Sổ sách POS,
+// rồi trừ lùi phần thay đổi của các ngày sau `den` (không dùng dòng chụp của ngày cũ: nó là số lúc bấm, không phải cuối ngày). Chưa có số chụp thì cộng từ ngày đầu.
 export function dangGiu(so, den) {
-  const g = so.giuKhach.filter(x => x.ngay <= den).sort((a, b) => a.ngay.localeCompare(b.ngay)).at(-1)
-  const sau = ds => ds.filter(d => d.ngay <= den && (!g || d.ngay > g.ngay))
-  const trongVi = (g?.tien_nap || 0) + tong(sau(so.vi), v => v.vao_that - v.ra_that), theQua = g?.gift_chua_nhap || 0
-  const goiConLai = (g?.goi_chua_lay || 0) + tong(sau(so.doanhThu), d => d.tien_goi) - tong(sau(so.goi), x => x.gia_tri)
+  const xep = [...so.giuKhach].sort((a, b) => a.ngay.localeCompare(b.ngay)), g = xep.at(-1)
+  const phan = (chup, vi, dt, go) => {
+    const doi = d => g ? (d.ngay > den && d.ngay <= g.ngay ? -1 : d.ngay > g.ngay && d.ngay <= den ? 1 : 0) : d.ngay <= den ? 1 : 0
+    return chup + tong(vi, v => doi(v) * (v.vao_that - v.ra_that)) + tong(dt, d => doi(d) * d.tien_goi) - tong(go, x => doi(x) * x.gia_tri)
+  }
+  const trongVi = phan(g?.tien_nap || 0, so.vi, [], []), goiConLai = phan(g?.goi_chua_lay || 0, [], so.doanhThu, so.goi)
+  const theQua = (xep.filter(x => x.ngay <= den).at(-1) || g)?.gift_chua_nhap || 0
   return { trongVi, theQua, goiConLai, tong: trongVi + theQua + goiConLai }
 }
 
-// Hàng quán xuất sang Chi Mai: còn bao nhiêu chưa nhập vào Lab. daNhan = { [ma]: lượng đã nhập (đơn vị lưu) }
+// Hàng quán xuất sang Chi Mai so với phần đã nhập vào Lab. daNhan = { [ma]: lượng đã nhập (đơn vị lưu) }. con > 0: chờ nhập; con < 0: quán giảm hoặc huỷ phiếu
+// sau khi Lab đã nhập → phải trừ lại Lab. Phiếu bị huỷ hẳn thì dòng không còn, đọc ngày và nguyên liệu từ ma (th:<ngày>:<hộ>:<nguyên liệu>:<loại>).
 export function hangCho(so, daNhan = {}) {
-  return so.tieuHao.filter(h => h.loai === 'xuat_chi_mai')
-    .map(h => ({ ma: h.ma, ma_nl: h.ma_nl, ngay: h.ngay, con: h.luong - (Number(daNhan[h.ma]) || 0) }))
-    .filter(h => Math.abs(h.con) > 1e-9)
+  const co = so.tieuHao.filter(h => h.loai === 'xuat_chi_mai'), ma = new Set(co.map(h => h.ma))
+  const mat = Object.keys(daNhan).filter(m => !ma.has(m)).map(m => { const p = m.split(':'); return { ma: m, ngay: p[1], ma_nl: Number(p[3]), luong: 0 } })
+  return [...co, ...mat].map(h => ({ ma: h.ma, ma_nl: h.ma_nl, ngay: h.ngay, con: h.luong - (Number(daNhan[h.ma]) || 0) })).filter(h => Math.abs(h.con) > 1e-9)
 }
 
 // Phép tự kiểm của hợp đồng: Σ món − giảm − giảm sàn + ship = doanh thu, từng ngày × hộ. Trả các ngày lệch.

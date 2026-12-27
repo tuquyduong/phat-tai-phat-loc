@@ -1,10 +1,10 @@
 // Báo cáo Tứ Quý Đường: mỗi luật tiền một ca. Số nhỏ, tính tay được.
 import { describe, it, expect } from 'vitest'
-import { baoCao, lanNhap, giaBinhQuan, vonMonLamSan, dangGiu, hangCho, ngayLech, khoTrongKy, dungTungNgay } from '../src/lib/tqd'
+import { baoCao, lanNhap, giaBinhQuan, vonMonLamSan, dangGiu, hangCho, ngayLech, khoTrongKy, dungTungNgay, homNayVN, gioVN } from '../src/lib/tqd'
 
 const N = '2026-12-10'
 const dt = o => ({ ngay: N, ho: 1, so_don: 1, don_huy: 0, doanh_thu: 0, giam: 0, phi_ship: 0, hoan: 0, tien_mat: 0, chuyen_khoan: 0, tru_tai_khoan: 0, san: 0, phi_giao_that: 0, phi_huy_giao: 0, giam_san: 0, tien_goi: 0, ...o })
-const rong = () => ({ nguyenLieu: [{ ma_nl: 1, ten: 'Trà', don_vi_luu: 'g' }, { ma_nl: 2, ten: 'Cam', don_vi_luu: 'g' }], tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [], giuKhach: [], monBo: [] })
+const rong = () => ({ nguyenLieu: [{ ma_nl: 1, ten: 'Trà', don_vi_luu: 'g' }, { ma_nl: 2, ten: 'Cam', don_vi_luu: 'g' }], tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [], giuKhach: [], monBo: [], congThuc: [] })
 const nhap = (ma, ma_nl, ngay, so_luong, gia) => ({ ma, ma_nl, ngay, so_luong, gia })
 const bc = (so, them = {}, tu = N, den = N, homNay = '2026-12-31') => baoCao({ ...rong(), ...so }, them, tu, den, homNay)
 
@@ -157,4 +157,31 @@ it('dùng từng ngày: cộng lại bằng tổng đã dùng trong khoảng', (
   const h = (ngay, loai, luong) => ({ ngay, ma_nl: 1, loai, luong }), so = { phieuNhap: [], tieuHao: [h('2026-12-01', 'ban', 5), h('2026-12-01', 'hao_hut', 1), h('2026-12-02', 'xuat_chi_mai', 9), h('2026-12-03', 'pha_che', 4), h('2026-12-09', 'ban', 100)] }
   expect(dungTungNgay(so, 1, '2026-12-01', '2026-12-05')).toEqual([{ ngay: '2026-12-03', luong: 4 }, { ngay: '2026-12-01', luong: 6 }])
   expect(khoTrongKy(so, '2026-12-01', '2026-12-05')[0].dung).toBe(10)
+})
+
+describe('Lỗi máy soát độc lập tìm ra 27.12', () => {
+  const pc = (mon_id, so_ra, nl, tp = null) => ({ so_phieu: 'P' + mon_id, ngay: N, mon_id, mon: 'M' + mon_id, so_ra, ma_nl: nl, tp_mon_id: tp, luong: 10 }), ban = mon_id => ({ ngay: N, mon_id, mon: 'M' + mon_id, so_ly: 1, doanh_thu: 10 })
+  it('món làm sẵn nằm trong món làm sẵn: thiếu giá ở tầng dưới vẫn báo', () => {
+    expect(bc({ phaChe: [pc(8, 5, null, 9), pc(9, 5, 2)], ban: [ban(8)] }).thieuGia).toEqual([2])
+  })
+  it('phiếu chưa ghi số phần làm ra, món bỏ đi không có phiếu, món không có công thức: nêu tên món', () => {
+    const r = bc({ phaChe: [pc(9, null, 2)], ban: [ban(9), ban(5), ban(6)], monBo: [{ ngay: N, mon_id: 7, mon: 'M7', loai: 'hong', so_phan: 1 }], congThuc: [{ mon_id: 6 }] })
+    expect(r.chuaTinh.map(m => m.ten).sort()).toEqual(['M5', 'M7', 'M9'])
+  })
+  it('nguyên liệu chưa có phiếu nhập: dùng giá chung bạn gõ', () => {
+    const so = { tieuHao: [{ ngay: N, ma_nl: 1, loai: 'ban', luong: 100 }] }
+    expect(bc(so).thieuGia).toEqual([1]); expect(bc(so, { gia: { 'nl:1': 3 } })).toMatchObject({ thieuGia: [], chiPhi: 300 })
+    expect(bc({ ...so, phieuNhap: [nhap('a', 1, '2026-12-01', 10, 5)] }, { gia: { 'nl:1': 3 } }).chiPhi).toBe(500)                  // có giá nhập thật thì giá thật thắng
+  })
+  it('đang giữ của khách ngày đã qua: tính cả tiền vào sau lần bấm cuối ngày đó', () => {
+    const so = { ...rong(), giuKhach: [{ ngay: '2026-12-10', tien_nap: 1000, gift_chua_nhap: 0, goi_chua_lay: 0 }, { ngay: '2026-12-11', tien_nap: 1700, gift_chua_nhap: 0, goi_chua_lay: 0 }], vi: [{ ngay: '2026-12-10', vao_that: 1500, ra_that: 0 }, { ngay: '2026-12-11', vao_that: 200, ra_that: 0 }] }
+    expect([dangGiu(so, '2026-12-10').tong, dangGiu(so, '2026-12-11').tong, dangGiu(so, '2026-12-09').tong]).toEqual([1500, 1700, 0])
+  })
+  it('quán giảm hoặc huỷ phiếu xuất sau khi Lab đã nhập: báo Lab thừa', () => {
+    const h = luong => ({ tieuHao: [{ ma: 'th:2026-12-22:-:7:xuat_chi_mai', ngay: '2026-12-22', ma_nl: 7, loai: 'xuat_chi_mai', luong }] }), nhan = { 'th:2026-12-22:-:7:xuat_chi_mai': 300 }
+    expect(hangCho(h(100), nhan)[0].con).toBe(-200)
+    expect(hangCho({ tieuHao: [] }, nhan)).toEqual([{ ma: 'th:2026-12-22:-:7:xuat_chi_mai', ma_nl: 7, ngay: '2026-12-22', con: -300 }])
+    expect(hangCho({ tieuHao: [] }, { 'th:2026-12-22:-:7:xuat_chi_mai': 0 })).toEqual([])
+  })
+  it('hôm nay theo giờ Việt Nam', () => expect([homNayVN(Date.UTC(2026, 11, 26, 16, 59)), homNayVN(Date.UTC(2026, 11, 26, 17)), gioVN('2026-12-26T17:05:00.000Z')]).toEqual(['2026-12-26', '2026-12-27', '00:05']))
 })

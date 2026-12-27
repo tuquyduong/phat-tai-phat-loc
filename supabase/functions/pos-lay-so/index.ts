@@ -21,7 +21,7 @@ Deno.serve(async req => {
     const luc = Date.now(), kq = await layHet(cu.data?.gia_tri ?? null, ngayVN(luc), { khoa })
     const g = await db.rpc('tqd_thay', { p_goi: kq.goi, p_lan_lay: { ...kq.lanLay, luc: new Date(luc).toISOString() } })
     if (g.error) throw g.error
-    return tra({ ok: true })
+    return tra({ ok: true, luc: new Date(luc).toISOString() })
   } catch (e) {
     if (e instanceof LoiLay) return tra({ error: e.message })
     console.error('pos-lay-so', (e as Error)?.message)

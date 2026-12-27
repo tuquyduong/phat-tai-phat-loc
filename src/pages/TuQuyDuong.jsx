@@ -1,15 +1,15 @@
 // Tứ Quý Đường · Báo cáo — xem từng ngày hoặc cả tháng: doanh thu − chi phí = còn lại, và tiền khách đang nạp.
 // Màn chỉ HIỆN. Mọi phép tính ở lib/tqd.js; đọc / ghi dữ liệu ở lib/tqdNguon.js.
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useToast } from '../components/Toast'
-import { getTodayString } from '../lib/helpers'
-import { baoCao, dangGiu, hangCho, congNgay, soNgayThang, donViHien, khoTrongKy, dungTungNgay, coDinhCua, LOAI, DUNG } from '../lib/tqd'
+import { baoCao, dangGiu, hangCho, congNgay, soNgayThang, donViHien, khoTrongKy, dungTungNgay, coDinhCua, homNayVN, gioVN, LOAI, DUNG } from '../lib/tqd'
 import { soTien, soDu, doiSoat, mocGanNhat, mocCungNgay, gioGhi, khoan, huong, VIEC } from '../lib/tqdTien'
 import * as nguon from '../lib/tqdNguon'
 
 const nhom = n => String(Math.abs(Math.round(n || 0))).replace(/\B(?=(\d{3})+$)/g, '.')
 const tien = n => (Math.round(n || 0) < 0 ? '−' : '') + nhom(n) + 'đ'
+const so_ = n => (Math.round(n || 0) < 0 ? '−' : '') + nhom(n)
 const tru = n => Math.round(n || 0) === 0 ? '0đ' : n > 0 ? '− ' + nhom(n) + 'đ' : '+ ' + nhom(n) + 'đ'
 const so1 = n => (Math.round(n * 100) / 100).toLocaleString('vi-VN')
 const THU = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
@@ -30,7 +30,13 @@ function Dong({ ten, phu, so, phuSo, onClick, dam, mau = '' }) {
 }
 const The = ({ children, className = '' }) => <div className={`bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-1.5 mb-3 ${className}`}>{children}</div>
 const TieuDe = ({ children, phai }) => <div className="flex justify-between items-center px-1 pt-2 pb-1.5"><h3 className="text-sm font-bold text-gray-600">{children}</h3>{phai}</div>
-const NutXanh = p => <button {...p} className="w-full mt-3 min-h-[48px] rounded-xl bg-green-600 text-white font-bold text-[15px] active:bg-green-700 disabled:bg-green-300" />
+// Nút lưu: tự khoá tới khi lưu xong, bấm đúp không thành hai lần
+function NutXanh({ onClick, disabled, children }) {
+  const ban = useRef(false), [dang, setDang] = useState(false)
+  const bam = async () => { if (ban.current) return; ban.current = true; setDang(true); try { await onClick() } finally { ban.current = false; setDang(false) } }
+  return <button onClick={bam} disabled={disabled || dang} className="w-full mt-3 min-h-[48px] rounded-xl bg-green-600 text-white font-bold text-[15px] active:bg-green-700 disabled:bg-green-300">{dang ? 'Đang lưu…' : children}</button>
+}
+const maMoi = () => crypto.randomUUID()
 
 function Tam({ ten, onClose, children }) {
   useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
@@ -57,13 +63,16 @@ const O = ({ value, onChange, duoi, nhan, placeholder }) => (
 )
 
 // ── Giá các lần nhập của một nguyên liệu ──
-function GiaNhap({ n, lan, bq, luu }) {
-  const [dv, he] = donViHien(n.don_vi_luu)
+function GiaNhap({ n, lan, bq, giaChung, luu }) {
+  const [dv, he] = donViHien(n.don_vi_luu), khoa = 'nl:' + n.ma_nl
+  const [chung, setChung] = useState(giaChung == null ? '' : nhom(giaChung * he))
   const [o, setO] = useState(() => Object.fromEntries(lan.map(x => [x.ma, x.dung == null ? '' : nhom(x.dung * he)])))
+  const so = c => +c.replace(/\./g, '') / he
+  const moi = lan.length ? Object.fromEntries(lan.filter(x => o[x.ma] && (x.nguon !== 'pos' || o[x.ma] !== nhom(x.dung * he))).map(x => [x.ma, so(o[x.ma])])) : chung ? { [khoa]: so(chung) } : {}
   const NGUON = { ban: ['giá của bạn', 'bg-green-100 text-green-800'], nhac: ['giá lần trước của bạn, xem lại', 'bg-amber-100 text-amber-800'], thieu: ['chưa có giá', 'bg-red-100 text-red-700'] }
   return (
     <>
-      <p className="text-xs text-gray-500 pt-2 pb-1">Giá đang tính: <b className="text-gray-800">{bq == null ? 'chưa có' : `${tien(bq * he)}/${dv}`}</b> (bình quân các lần nhập)</p>
+      <p className="text-xs text-gray-500 pt-2 pb-1">Giá đang tính: <b className="text-gray-800">{bq == null ? 'chưa có' : `${tien(bq * he)}/${dv}`}</b>{lan.length > 0 && ' (bình quân các lần nhập)'}</p>
       {[...lan].reverse().map(x => (
         <div key={x.ma} className="grid grid-cols-[1fr_150px] gap-2 items-center py-2.5 border-t border-gray-100">
           <div className="text-sm font-semibold text-gray-800">{ngayGon(x.ngay)} · {so1(x.so_luong / he)} {dv}
@@ -73,7 +82,10 @@ function GiaNhap({ n, lan, bq, luu }) {
           <O value={o[x.ma]} onChange={v => setO(s => ({ ...s, [x.ma]: v }))} duoi={'/' + dv} nhan={'Giá lần nhập ' + ngayGon(x.ngay)} placeholder="Gõ giá" />
         </div>
       ))}
-      <NutXanh onClick={() => luu(Object.fromEntries(lan.filter(x => o[x.ma] && (x.nguon !== 'pos' || o[x.ma] !== nhom(x.dung * he))).map(x => [x.ma, +o[x.ma].replace(/\./g, '') / he])))}>Lưu giá</NutXanh>
+      {!lan.length && <div className="grid grid-cols-[1fr_150px] gap-2 items-center py-2.5 border-t border-gray-100 text-sm text-gray-700">
+        <span>Giá bạn mua<span className="block text-xs text-gray-500">POS chưa có phiếu nhập nào của nguyên liệu này</span></span><O value={chung} onChange={setChung} duoi={'/' + dv} nhan="Giá bạn mua" placeholder="Gõ giá" />
+      </div>}
+      <NutXanh disabled={!Object.keys(moi).length} onClick={() => luu(moi)}>Lưu giá</NutXanh>
     </>
   )
 }
@@ -98,6 +110,11 @@ function CoDinh({ ds, thang, luu }) {
 function NhanHang({ h, n, lab, nhan }) {
   const [chon, setChon] = useState(h.goi_y || '')
   const [dv, he] = donViHien(n.don_vi_luu)
+  if (h.con < 0) return <>
+    <p className="text-sm text-gray-700 pt-3 leading-relaxed">Phiếu xuất ngày {ngayGon(h.ngay)} đã nhập vào Lab, sau đó quán giảm hoặc huỷ phiếu ở POS. Lab đang thừa:</p>
+    <p className="text-xl font-extrabold text-gray-800 pt-1">{n.ten} · {so1(-h.con / he)} {dv}</p>
+    <NutXanh onClick={() => nhan(h, null)}>Trừ {so1(-h.con / he)} {dv} ở Lab</NutXanh>
+  </>
   return (
     <>
       <p className="text-xs text-gray-500 pt-2">Quán xuất sang ngày {ngayGon(h.ngay)}</p>
@@ -128,9 +145,9 @@ const ONgay = ({ value, onChange, nhan, max, min }) => <input type="date" value=
 
 function GhiTien({ loai, moc, homNay, luu, lui }) {
   const K = CHU[loai]
-  const [noi, setNoi] = useState(K.noi[0]), [chieu, setChieu] = useState('di'), [o, setO] = useState(''), [viec, setViec] = useState(''), [chu, setChu] = useState(''), [ngay, setNgay] = useState(homNay), [luc, setLuc] = useState('sau')
+  const [noi, setNoi] = useState(K.noi[0]), [chieu, setChieu] = useState('di'), [o, setO] = useState(''), [viec, setViec] = useState(''), [chu, setChu] = useState(''), [ngay, setNgay] = useState(homNay), [cho, setCho] = useState(null), [id] = useState(maMoi)
   const k = khoan(noi, chieu, viec || 'Khác'), dsNoi = [k.ho, k.sang].filter(x => x != null)
-  const trung = mocCungNgay(moc, dsNoi, ngay).length > 0, m = mocGanNhat(moc, noi, homNay), cu = m && ngay < m.ngay
+  const ms = mocCungNgay(moc, dsNoi, ngay), viTri = Math.min(cho ?? ms.length, ms.length), m = mocGanNhat(moc, noi, homNay), cu = m && ngay < m.ngay
   return <>
     <NutLui onClick={lui} />
     <Chip ds={['di', 'vao']} chon={chieu} onChon={x => { setChieu(x); setViec('') }} ten={x => x === 'di' ? K.di : K.them} />
@@ -139,16 +156,16 @@ function GhiTien({ loai, moc, homNay, luu, lui }) {
     <Nhan>{chieu === 'di' ? 'Cho việc gì' : 'Từ đâu'}</Nhan><Chip ds={VIEC[loai][chieu]} chon={viec} onChon={setViec} />
     <input value={chu} onChange={e => setChu(e.target.value)} maxLength={120} aria-label="Ghi chú" placeholder="Ghi chú thêm (không bắt buộc)" className="w-full h-11 mt-2 px-3 text-base border border-gray-300 rounded-lg outline-none focus:border-green-600" />
     <Nhan>Ngày</Nhan><div className="w-44"><ONgay value={ngay} max={homNay} onChange={setNgay} nhan="Ngày" /></div>
-    {trung && <><Nhan>Hôm đó bạn đã đối soát. Tiền này đi lúc nào?</Nhan><Chip ds={['truoc', 'sau']} chon={luc} onChon={setLuc} ten={x => x === 'truoc' ? 'Trước lúc đối soát' : 'Sau lúc đối soát'} /></>}
+    {ms.length > 0 && <><Nhan>Hôm đó bạn đã đối soát. Tiền này đi lúc nào?</Nhan><Chip ds={[...ms.keys(), ms.length]} chon={viTri} onChon={setCho} ten={i => i === 0 ? 'Trước ' + gioVN(ms[0].luc) : i === ms.length ? 'Sau ' + gioVN(ms[i - 1].luc) : `Từ ${gioVN(ms[i - 1].luc)} đến ${gioVN(ms[i].luc)}`} /></>}
     {cu && <p className="text-xs text-gray-500 pt-2">Trước lần đối soát ngày {ngayGon(m.ngay)} nên chỉ để nhớ, số {loai === 'tm' ? 'tiền mặt' : 'dư'} không đổi.</p>}
-    <NutXanh disabled={!so0(o)} onClick={() => luu({ ...k, ngay, luc: gioGhi(moc, dsNoi, ngay, homNay, luc === 'truoc', new Date().toISOString()), so: so0(o), ghi_chu: chu.trim() })}>Lưu</NutXanh>
+    <NutXanh disabled={!so0(o)} onClick={() => luu({ ...k, id, ngay, luc: gioGhi(moc, dsNoi, ngay, homNay, viTri, new Date().toISOString()), so: so0(o), ghi_chu: chu.trim() })}>Lưu</NutXanh>
     <p className="text-xs text-gray-500 pt-2 leading-relaxed">{k.sang != null ? 'Máy bớt ở tiền mặt và cộng vào tài khoản, bạn chỉ ghi một lần. ' : ''}Ghi ở đây chỉ để khớp tiền, không cộng thêm vào chi phí.</p>
   </>
 }
 
 function DoiSoat({ loai, dl, homNay, dangLay, loi, luu, lui, thuLai }) {
   const K = CHU[loai]
-  const [noi, setNoi] = useState(K.noi[0]), [o, setO] = useState(''), [viec, setViec] = useState('')
+  const [noi, setNoi] = useState(K.noi[0]), [o, setO] = useState(''), [viec, setViec] = useState(''), [bao, setBao] = useState(''), [ids] = useState(() => [maMoi(), maMoi()])
   const d = soDu(dl.so, dl, noi, homNay), lech = d && o ? so0(o) - Math.round(d.so_du) : null
   if (dangLay) return <><NutLui onClick={lui} /><p className="py-10 text-center text-sm text-gray-500">Đang lấy số mới nhất từ POS để so cho đúng…</p></>
   if (loi) return <><NutLui onClick={lui} /><p className="mt-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm px-3 py-2">Chưa lấy được số mới từ POS nên chưa đối soát được: so với số cũ sẽ lệch.</p><NutXanh onClick={thuLai}>Thử lại</NutXanh></>
@@ -171,7 +188,8 @@ function DoiSoat({ loai, dl, homNay, dangLay, loi, luu, lui, thuLai }) {
       <b>{lech < 0 ? 'Thiếu' : 'Thừa'} {tien(Math.abs(lech))}</b> so với máy tính. {lech < 0 ? 'Tiền này đi đâu?' : 'Tiền này ở đâu ra?'} Chọn thì máy ghi giúp, không chọn cũng được.
       <div className="pt-2 [&_button]:bg-white"><Chip ds={VIEC[loai][lech < 0 ? 'di' : 'vao']} chon={viec} onChon={v => setViec(viec === v ? '' : v)} /></div>
     </div>}
-    <NutXanh disabled={!o} onClick={() => luu(noi, so0(o), viec, lech)}>Lưu đối soát</NutXanh>
+    {bao && <p role="alert" className="mt-2 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-sm px-3 py-2.5">{bao}</p>}
+    <NutXanh disabled={!o} onClick={() => luu(noi, so0(o), viec, d ? d.khach : null, ids).then(b => setBao(b || ''))}>Lưu đối soát</NutXanh>
   </>
 }
 
@@ -179,12 +197,12 @@ function SoTien({ loai, T, dl, nhieu, homNay, homNayNe, denGi, dangLay, loi, lay
   const K = CHU[loai], tm = loai === 'tm'
   const [man, setMan] = useState(null), [hoi, setHoi] = useState(null)
   if (man === 'ghi') return <GhiTien loai={loai} moc={dl.moc} homNay={homNay} lui={() => setMan(null)} luu={g => luuGhi(g).then(ok => ok && setMan(null))} />
-  if (man === 'ds') return <DoiSoat loai={loai} dl={dl} homNay={homNay} dangLay={dangLay} loi={loi} thuLai={lay} lui={() => setMan(null)} luu={(...a) => luuDS(...a).then(ok => ok && setMan(null))} />
+  if (man === 'ds') return <DoiSoat loai={loai} dl={dl} homNay={homNay} dangLay={dangLay} loi={loi} thuLai={() => lay(true)} lui={() => setMan(null)} luu={async (...a) => { const b = await luuDS(...a); if (b === true) setMan(null); else return b }} />
   const cot = tm ? 'grid-cols-4' : 'grid-cols-[1fr_1.1fr_1.1fr_1.1fr]'
   return <>
     {T.noi.map(h => <Dong key={h.ho} ten={tm ? 'Tiền mặt phải có' : TEN_HO[h.ho]} dam={tm} phu={h.du ? `Đối soát lần cuối ${ngayGon(h.du.moc.ngay)}` : 'Chưa đối soát lần nào'} so={h.du ? tien(h.du.so_du) : 'chưa có'} />)}
     {!tm && T.tongDu != null && <Dong ten="Đang có trong hai tài khoản" dam so={tien(T.tongDu)} />}
-    {homNayNe && <div className="flex gap-2.5 pt-2 pb-1"><NutTrang onClick={() => setMan('ghi')}>{K.ghi}</NutTrang><NutTrang onClick={() => { setMan('ds'); lay() }}>Đối soát</NutTrang></div>}
+    {homNayNe && <div className="flex gap-2.5 pt-2 pb-1"><NutTrang onClick={() => setMan('ghi')}>{K.ghi}</NutTrang><NutTrang onClick={() => { setMan('ds'); lay(true) }}>Đối soát</NutTrang></div>}
     <TieuDe>Tiền vào, tiền ra {denGi}</TieuDe>
     <Dong ten={K.vao} so={'+ ' + tien(T.ban)} />
     {T.thu_no > 0 && <Dong ten="Khách trả nợ đơn cũ" so={'+ ' + tien(T.thu_no)} />}
@@ -200,8 +218,8 @@ function SoTien({ loai, T, dl, nhieu, homNay, homNayNe, denGi, dangLay, loi, lay
       {T.doiSoat.map(m => <Dong key={m.id} ten={ngayGon(m.ngay) + (tm ? '' : ' · ' + TEN_HO[m.ho])} phu={(tm ? 'Đếm được ' : 'Số thật ') + tien(m.so_du)} so={m.chenh == null ? 'lần đầu' : !m.chenh ? 'khớp' : `${m.chenh < 0 ? 'thiếu' : 'thừa'} ${tien(Math.abs(m.chenh))}`} mau={m.chenh ? 'text-amber-700' : 'text-green-700'} />)}</>}
     {nhieu && T.tungNgay.length > 0 && <><TieuDe>{tm ? 'Từng ngày' : 'Khách chuyển vào từng ngày'}</TieuDe>
       <div className={`grid ${cot} text-xs text-gray-500 py-1 text-right`}><span className="text-left">Ngày</span>{(tm ? ['Khách đưa', 'Lấy ra', 'Đối soát'] : ['TQĐ', 'Sami 15', 'Cộng']).map(c => <span key={c}>{c}</span>)}</div>
-      {[...T.tungNgay].reverse().map(x => <div key={x.ngay} className={`grid ${cot} items-center min-h-[38px] border-t border-gray-100 text-[13px] text-right tabular-nums text-gray-700`}><span className="text-left">{ngayGon(x.ngay)}</span>{x.thu.map((v, i) => <span key={i}>{v < 0 ? '−' : ''}{nhom(v)}</span>)}
-        {tm ? <><span>{x.di ? nhom(x.di) : ''}</span><b className={x.doi?.chenh ? 'text-amber-700' : 'text-green-700'}>{!x.doi ? '' : x.doi.chenh == null ? 'lần đầu' : !x.doi.chenh ? 'khớp' : (x.doi.chenh > 0 ? '+' : '−') + nhom(x.doi.chenh)}</b></> : <b>{nhom(x.thu.reduce((a, b) => a + b, 0))}</b>}</div>)}
+      {[...T.tungNgay].reverse().map(x => <div key={x.ngay} className={`grid ${cot} items-center min-h-[38px] border-t border-gray-100 text-[13px] text-right tabular-nums text-gray-700`}><span className="text-left">{ngayGon(x.ngay)}</span>{x.thu.map((v, i) => <span key={i}>{so_(v)}</span>)}
+        {tm ? <><span>{x.di ? nhom(x.di) : ''}</span><b className={x.doi?.chenh ? 'text-amber-700' : 'text-green-700'}>{!x.doi ? '' : x.doi.chenh == null ? 'lần đầu' : !x.doi.chenh ? 'khớp' : (x.doi.chenh > 0 ? '+' : '−') + nhom(x.doi.chenh)}</b></> : <b>{so_(x.thu.reduce((a, b) => a + b, 0))}</b>}</div>)}
     </>}
   </>
 }
@@ -258,7 +276,7 @@ export default function TuQuyDuong({ onBack }) {
   const [dl, setDl] = useState(null)                              // { so, gia, coDinh, moc, ghi, tuNgay, daNhan, lab, goiY, layLuc }
   const [loi, setLoi] = useState('')
   const [dangLay, setDangLay] = useState(false)
-  const homNay = getTodayString()
+  const homNay = homNayVN()
   const [kieu, setKieu] = useState('ngay')                        // ngay | thang | khoang (chọn từ ngày – đến ngày)
   const [khoang, setKhoang] = useState([congNgay(homNay, -6), homNay])
   const [ngay, setNgay] = useState(homNay)
@@ -268,10 +286,10 @@ export default function TuQuyDuong({ onBack }) {
   const doc = useCallback(() => nguon.taiSo().then(setDl).catch(e => setLoi(e.message)), [])
   useEffect(() => { doc(); addEventListener('sb-fresh', doc); return () => removeEventListener('sb-fresh', doc) }, [doc])
 
-  const lay = async () => {
+  const lay = async (im = false) => {
     setDangLay(true); setLoi('')
-    try { await nguon.laySo(); await doc(); toast.success('Đã lấy số mới nhất từ POS') }
-    catch (e) { setLoi(e.message) }
+    try { const d = await nguon.laySo(); setDl(d); if (!im) toast.success('Đã lấy số mới nhất từ POS'); return d }
+    catch (e) { setLoi(e.message); return null }
     finally { setDangLay(false) }
   }
 
@@ -313,18 +331,30 @@ export default function TuQuyDuong({ onBack }) {
   const canXem = !R ? [] : [
     ...R.thieuGia.map(id => ({ k: 'g' + id, bt: '🏷️', nen: 'bg-amber-100', ten: `${nl(id).ten} chưa có giá`, phu: 'Chi phí đang thiếu phần này', mo: { loai: 'gia', id } })),
     ...[...R.lan].filter(([, ds]) => ds.some(x => x.nguon === 'nhac')).map(([id]) => ({ k: 'n' + id, bt: '🔎', nen: 'bg-sky-100', ten: `Xem lại giá ${nl(id).ten}`, phu: 'Lần nhập mới đang dùng giá cũ của bạn', mo: { loai: 'gia', id } })),
-    ...cho.map(h => ({ k: h.ma, bt: '📦', nen: 'bg-green-100', ten: `${nl(h.ma_nl).ten} chờ nhập vào Lab`, phu: `${so1(h.con / donViHien(nl(h.ma_nl).don_vi_luu)[1])} ${donViHien(nl(h.ma_nl).don_vi_luu)[0]} · quán xuất ngày ${ngayGon(h.ngay)}`, mo: { loai: 'nhan', id: h.ma } })),
+    ...(R.chuaTinh.length ? [{ k: 'ct', bt: '🧾', nen: 'bg-amber-100', ten: `${R.chuaTinh.length} món chưa tính được nguyên liệu`, phu: 'Chi phí đang thiếu phần này', mo: { loai: 'chuatinh' } }] : []),
+    ...cho.map(h => { const n = nl(h.ma_nl), [dv, he] = donViHien(n.don_vi_luu), l = `${so1(Math.abs(h.con) / he)} ${dv}`
+      return h.con > 0 ? { k: h.ma, bt: '📦', nen: 'bg-green-100', ten: `${n.ten} chờ nhập vào Lab`, phu: `${l} · quán xuất ngày ${ngayGon(h.ngay)}`, mo: { loai: 'nhan', id: h.ma } }
+        : { k: h.ma, bt: '↩️', nen: 'bg-amber-100', ten: `${n.ten}: Lab đang thừa ${l}`, phu: 'Quán đã giảm hoặc huỷ phiếu xuất ngày ' + ngayGon(h.ngay), mo: { loai: 'nhan', id: h.ma } } }),
   ]
   const kho = useMemo(() => !dl || !R ? [] : khoTrongKy(dl.so, tu, den).map(x => ({ ...x, tien: R.bq.get(x.ma_nl) == null ? null : x.dung * R.bq.get(x.ma_nl) }))
     .sort((a, b) => (b.tien ?? (b.dung ? Infinity : 0)) - (a.tien ?? (a.dung ? Infinity : 0))), [dl, R, tu, den])
   const khoDung = kho.filter(x => x.dung || (nhieu && x.nhap))
+  const khongCo = id => ({ ma_nl: id, dau: 0, nhap: 0, ban: 0, pha_che: 0, hao_hut: 0, kiem_ke: 0, xuat_chi_mai: 0, dung: 0, con: 0 })      // tấm đang mở mà kỳ mới không có dòng nào
   const moNL = id => setMo({ loai: 'motnl', id })
   const dongMon = m => { const v = R.vonLamSan.get(m.mon_id); return <Dong key={m.mon_id} ten={m.ten} phu={`${m.so} phần${m.lamSan ? ' · làm sẵn' : ''}`} so={tien(m.tien)} phuSo={m.lamSan ? (v == null ? 'thiếu giá nguyên liệu' : `nguyên liệu ${tien(v)}/phần`) : null} /> }
   const goi = tu === den ? (tu === homNay ? 'hôm nay' : 'ngày ' + ngayGon(tu)) : kieu === 'thang' ? 'tháng ' + +thang.slice(5) : `${ngayGon(tu)} đến ${ngayGon(den)}`
 
   const chung = { dl, nhieu, denGi: goi, homNay, homNayNe: den >= homNay, dangLay, loi, lay,
     luuGhi: g => luuTK(() => nguon.themGhi(g), 'Đã ghi.'), xoa: id => luuTK(() => nguon.xoaGhi(id), 'Đã xoá.'),
-    luuDS: (noi, that, viec, lech) => { const d = doiSoat(dl.so, dl, noi, homNay, that, new Date().toISOString(), viec); return luuTK(() => nguon.luuDoiSoat(d.moc, d.ghi), lech == null ? 'Đã lưu.' : !lech ? 'Đã lưu. Khớp.' : `Đã lưu. ${lech < 0 ? 'Thiếu' : 'Thừa'} ${nhom(lech)}đ`) } }
+    // Lấy số lại ngay lúc lưu: khách vừa trả thêm trong lúc đang đếm thì báo để xem lại, không lưu một số nửa cũ nửa mới. Trả true = xong, chữ = lời báo.
+    luuDS: async (noi, that, viec, khachThay, [idMoc, idGhi]) => {
+      const m = await lay(true)
+      if (!m) return 'Chưa lấy được số mới nên chưa lưu. Thử lại.'
+      const cu = soDu(m.so, m, noi, homNay)
+      if (cu && Math.round(cu.khach) !== Math.round(khachThay ?? NaN)) return 'Khách vừa trả thêm trong lúc bạn đếm. Máy đã tính lại số ở trên, bạn xem còn đúng không rồi bấm Lưu lần nữa.'
+      const d = doiSoat(m.so, m, noi, homNay, that, new Date().toISOString(), viec), c = d.moc.chenh && Math.round(d.moc.chenh)
+      return luuTK(() => nguon.luuDoiSoat({ ...d.moc, id: idMoc }, d.ghi && { ...d.ghi, id: idGhi }), c == null ? 'Đã lưu.' : !c ? 'Đã lưu. Khớp.' : `Đã lưu. ${c < 0 ? 'Thiếu' : 'Thừa'} ${nhom(c)}đ`)
+    } }
   const doiKhoang = (a, b) => { setKhoang([a, b]); setKieu('khoang'); setHeT(false) }
 
   const C = R?.chiTietChi, D = R?.chiTietThu
@@ -358,11 +388,12 @@ export default function TuQuyDuong({ onBack }) {
     </>],
     tm: () => ['Tiền mặt', <SoTien key="tm" loai="tm" T={TM} {...chung} />],
     tk: () => ['Tiền trong tài khoản', <SoTien key="tk" loai="tk" T={TK} {...chung} />],
-    motnl: () => [nl(mo.id).ten, <MotNL x={kho.find(x => x.ma_nl === mo.id)} n={nl(mo.id)} bq={R.bq.get(mo.id)} denGi={goi} dau={kieu === 'thang' ? 'Đầu tháng còn' : `Đầu ngày ${ngayGon(tu)} còn`} tungNgay={nhieu && dungTungNgay(dl.so, mo.id, tu, den)} moGia={() => setMo({ loai: 'gia', id: mo.id })} />],
+    motnl: () => [nl(mo.id).ten, <MotNL x={kho.find(x => x.ma_nl === mo.id) || khongCo(mo.id)} n={nl(mo.id)} bq={R.bq.get(mo.id)} denGi={goi} dau={kieu === 'thang' ? 'Đầu tháng còn' : `Đầu ngày ${ngayGon(tu)} còn`} tungNgay={nhieu && dungTungNgay(dl.so, mo.id, tu, den)} moGia={() => setMo({ loai: 'gia', id: mo.id })} />],
     tungay: () => ['Tính từ ngày nào', <TuNgay v={dl.tuNgay} homNay={homNay} luu={n => luuTK(() => nguon.luuTuNgay(n), 'Đã đổi ngày.').then(ok => { if (ok) { setMo(null); if (ngay < n) setNgay(homNay) } })} />],
-    codinh: () => ['Chi phí cố định', <CoDinh key={thang} thang={+thang.slice(5)} ds={coDinhCua(dl.coDinh, thang)} luu={v => ghi(() => nguon.luuCoDinh({ ...dl.coDinh, [thang]: v }), 'Đã lưu.')} />],
-    gia: () => ['Giá nhập · ' + nl(mo.id).ten, <GiaNhap key={mo.id} n={nl(mo.id)} lan={R.lan.get(mo.id) || []} bq={R.bq.get(mo.id)} luu={v => ghi(() => nguon.luuGia(v), 'Đã lưu giá.')} />],
+    codinh: () => ['Chi phí cố định', <CoDinh key={thang} thang={+thang.slice(5)} ds={coDinhCua(dl.coDinh, thang)} luu={v => ghi(() => nguon.luuCoDinh(thang, v), 'Đã lưu.')} />],
+    gia: () => ['Giá nhập · ' + nl(mo.id).ten, <GiaNhap key={mo.id} n={nl(mo.id)} lan={R.lan.get(mo.id) || []} bq={R.bq.get(mo.id)} giaChung={dl.gia['nl:' + mo.id]} luu={v => ghi(() => nguon.luuGia(v), 'Đã lưu giá.')} />],
     nhan: () => { const h = cho.find(x => x.ma === mo.id); return ['Nhập vào kho Lab', h && <NhanHang h={{ ...h, goi_y: dl.goiY?.[h.ma_nl] }} n={nl(h.ma_nl)} lab={dl.lab} nhan={(x, l) => ghi(() => nguon.nhanHang(x, l), 'Đã nhập vào Lab.')} />] },
+    chuatinh: () => ['Món chưa tính được', <><p className="text-sm text-gray-700 pt-3 pb-1 leading-relaxed">POS chưa có công thức, hoặc chưa có phiếu pha chế ghi số phần làm ra, nên tiền nguyên liệu của các món này đang tính là 0đ. Bổ sung ở POS rồi bấm Lấy số.</p>{R.chuaTinh.map(m => <Dong key={m.id} ten={m.ten} so="" />)}</>],
     mon: () => ['Món đã bán ' + goi, R.mon.map(dongMon)],
     nl: () => ['Nguyên liệu ' + goi, <><ChonNgay tu={tu} den={den < homNay ? den : homNay} homNay={homNay} doi={doiKhoang} /><p className="text-xs text-gray-500 pt-2 leading-relaxed">Lượng thật ra khỏi kho, gồm cả phần nấu sẵn chưa bán hết. Vì vậy có thể khác tiền nguyên liệu ở mục Chi phí.</p>
       <BangNL ds={khoDung} nl={nl} mo={moNL} /><Dong ten="Cộng tiền đã dùng" dam so={tien(khoDung.reduce((a, x) => a + (x.tien || 0), 0))} /></>],
@@ -380,7 +411,7 @@ export default function TuQuyDuong({ onBack }) {
             <h2 className="text-[15px] sm:text-lg font-bold text-gray-800 leading-tight">Tứ Quý Đường · Báo cáo</h2>
             <p className="text-xs text-gray-500">{dangLay ? 'Đang lấy số từ POS…' : dl ? (dl.layLuc ? 'Số lúc ' + dl.layLuc : 'Chưa lấy số lần nào') : 'Đang mở…'}</p>
           </div>
-          <button onClick={lay} disabled={dangLay} className="min-h-[44px] px-3.5 rounded-xl bg-green-600 text-white text-sm font-bold whitespace-nowrap active:bg-green-700 disabled:bg-green-300">{dangLay ? 'Đang lấy…' : 'Lấy số'}</button>
+          <button onClick={() => lay()} disabled={dangLay} className="min-h-[44px] px-3.5 rounded-xl bg-green-600 text-white text-sm font-bold whitespace-nowrap active:bg-green-700 disabled:bg-green-300">{dangLay ? 'Đang lấy…' : 'Lấy số'}</button>
         </div>
       </header>
 
@@ -429,8 +460,8 @@ export default function TuQuyDuong({ onBack }) {
             {(heT ? tungNgay : tungNgay.slice(0, 7)).map(n => (
               <button key={n.ngay} onClick={() => { setNgay(n.ngay); setKieu('ngay'); window.scrollTo(0, 0) }} className="w-full grid grid-cols-[1fr_1fr_1fr_1.05fr] items-center min-h-[42px] border-t border-gray-100 text-[13px] text-right tabular-nums active:bg-gray-50">
                 <span className="text-left text-gray-700">{ngayGon(n.ngay)} <span className="text-[11px] text-gray-400">{n.ngay === homNay ? 'nay' : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(n.ngay + 'T00:00:00').getDay()]}</span></span>
-                <span className="text-gray-700">{nhom(n.doanhThu)}</span><span className="text-gray-500">{nhom(n.chiPhi)}</span>
-                <b className={n.conLai < 0 ? 'text-red-600' : 'text-green-700'}>{n.conLai < 0 ? '−' : ''}{nhom(n.conLai)}</b>
+                <span className="text-gray-700">{so_(n.doanhThu)}</span><span className="text-gray-500">{so_(n.chiPhi)}</span>
+                <b className={n.conLai < 0 ? 'text-red-600' : 'text-green-700'}>{so_(n.conLai)}</b>
               </button>
             ))}
           </The></>}

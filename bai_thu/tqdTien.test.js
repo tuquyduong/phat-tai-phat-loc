@@ -62,8 +62,13 @@ describe('Đối soát', () => {
     expect([b.moc.chenh, soDu(so, { moc: [b.moc, a.moc, ...moc], ghi: [] }, 1, '2026-12-11').so_du]).toEqual([-500, 3500])
   })
   it('ghi khoản cùng ngày đã đối soát: trước thì số không đổi, sau thì đổi', () => {
-    const N = '2026-12-10', bay = L(N, '15:00'), lam = truoc => soDu(so, { moc, ghi: [{ ...g(N, '00:00', 'di', 100, 0), luc: gioGhi(moc, [0], N, N, truoc, bay) }] }, 0, N).so_du
-    expect([lam(true), lam(false)]).toEqual([500, 400])
-    expect(gioGhi(moc, [0], N, '2026-12-12', false, L('2026-12-12', '01:00')) > L(N, '14:00')).toBe(true)      // ghi bù hôm sau, vẫn nằm sau lần đối soát hôm đó
+    const N = '2026-12-10', bay = L(N, '15:00'), lam = cho => soDu(so, { moc, ghi: [{ ...g(N, '00:00', 'di', 100, 0), luc: gioGhi(moc, [0], N, N, cho, bay) }] }, 0, N).so_du
+    expect([lam(0), lam(1)]).toEqual([500, 400])
+    expect(gioGhi(moc, [0], N, '2026-12-12', undefined, L('2026-12-12', '01:00')) > L(N, '14:00')).toBe(true)      // ghi bù hôm sau, vẫn nằm sau lần đối soát hôm đó
+  })
+  it('nộp tiền giữa hai lần đối soát cùng ngày (đếm két trước, xem tài khoản sau): cả hai nơi đều đúng', () => {
+    const N = '2026-12-12', ms = [m(0, N, '05:00', 5000000, 0), m(1, N, '09:00', 3000000, 0)]
+    const k = cho => { const ghi = [{ ...khoan(0, 'di', 'Nộp vào TK Tứ Quý Đường'), id: 'k', ngay: N, luc: gioGhi(ms, [0, 1], N, N, cho, L(N, '10:00')), so: 3000000, ghi_chu: '' }]; return [0, 1].map(n => soDu({ tien: [] }, { moc: ms, ghi }, n, N).so_du) }
+    expect(k(1)).toEqual([2000000, 3000000]); expect(k(0)).toEqual([5000000, 3000000]); expect(k(2)).toEqual([2000000, 6000000])
   })
 })

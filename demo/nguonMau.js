@@ -1,8 +1,7 @@
 // Số MẪU cho bản demo, đúng dạng các cửa của HOP_DONG_CHI_MAI.md bản 3. Không có số thật nào ở đây.
-import { congNgay } from '../src/lib/tqd'
-import { getTodayString } from '../src/lib/helpers'
+import { congNgay, homNayVN } from '../src/lib/tqd'
 
-const TU = '2026-12-05', NAY = getTodayString() < TU ? '2026-12-26' : getTodayString()
+const TU = '2026-12-05', NAY = homNayVN() < TU ? '2026-12-26' : homNayVN()
 const ngau = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296 }
 const NL = [[1, 'Trà phổ nhĩ', 'g'], [2, 'Trà lục bảo', 'g'], [3, 'Cà phê hạt', 'g'], [4, 'Sữa tươi', 'ml'], [5, 'Chanh tươi', 'g'], [6, 'Đường phèn', 'g'], [7, 'Táo đỏ', 'g'], [8, 'Cam sành', 'g'], [9, 'Cần tây', 'g'], [10, 'Đậu nành', 'g'], [11, 'Ly 500 ml', 'cái']]
 const MON = [[101, 'Trà Sữa Phổ Nhĩ', 45000, 12, { 1: 6, 4: 150, 6: 15, 11: 1 }], [102, 'Trà Lục Bảo', 42000, 13, { 2: 6, 11: 1 }], [103, 'Trà Phổ Nhĩ', 39000, 10, { 1: 6, 11: 1 }], [104, 'Cà Phê Đen', 19000, 16, { 3: 16, 6: 10, 11: 1 }],
@@ -10,7 +9,7 @@ const MON = [[101, 'Trà Sữa Phổ Nhĩ', 45000, 12, { 1: 6, 4: 150, 6: 15, 11
 const ME = { 201: { 8: 180, 9: 130, 11: 1 }, 202: { 10: 40, 6: 18 } }
 
 function dung() {
-  const so = { nguyenLieu: NL.map(([ma_nl, ten, don_vi_luu]) => ({ ma: 'nl:' + ma_nl, ma_nl, ten, don_vi_luu, nhom: null, dang_dung: 1 })), tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [], tien: [], giuKhach: [], monBo: [] }
+  const so = { nguyenLieu: NL.map(([ma_nl, ten, don_vi_luu]) => ({ ma: 'nl:' + ma_nl, ma_nl, ten, don_vi_luu, nhom: null, dang_dung: 1 })), tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [], tien: [], giuKhach: [], monBo: [], congThuc: MON.filter(m => m[4]).map(m => ({ mon_id: m[0], ma_nl: 1 })) }
   const ngayDung = {}
   for (let n = TU, i = 0; n <= NAY; n = congNgay(n, 1), i++) {
     const thu = new Date(n + 'T00:00:00').getDay(), dong = (thu === 0 || thu === 6 ? 1.45 : 1) * (0.82 + ngau(n) * 0.4), hao = {}, haiHo = n >= '2026-12-20'
@@ -68,12 +67,11 @@ const kho = { so: dung(), gia: { 'pn:3': 850 }, coDinh: { '2026-12': [{ ten: 'Ti
 export const tinhHuong = { loi: false }
 const cho = ms => new Promise(r => setTimeout(r, ms))
 export const taiSo = async () => ({ ...kho, coTien: true, daChonNgay: true, gia: { ...kho.gia }, daNhan: { ...kho.daNhan }, moc: [...kho.moc], ghi: [...kho.ghi], lab: [{ id: 'l1', name: 'Trà phổ nhĩ chín' }, { id: 'l2', name: 'Táo đỏ Tân Cương' }, { id: 'l3', name: 'Kỷ tử' }, { id: 'l4', name: 'Hoa cúc' }] })
-export const laySo = async () => { await cho(1400); if (tinhHuong.loi) throw new Error('POS không trả lời, thử lại sau vài phút.'); const d = new Date(); kho.layLuc = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} hôm nay` }
+export const laySo = async () => { await cho(1400); if (tinhHuong.loi) throw new Error('POS không trả lời, thử lại sau vài phút.'); const d = new Date(); kho.layLuc = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} hôm nay`; return taiSo() }
 export const luuGia = async v => { Object.assign(kho.gia, v) }
-export const luuCoDinh = async v => { kho.coDinh = v }
-let dem = 0
-export const luuDoiSoat = async (moc, ghi) => { kho.moc.push({ ...moc, id: 'm' + ++dem }); if (ghi) kho.ghi.push({ ...ghi, id: 'x' + ++dem }) }
-export const themGhi = async g => { kho.ghi.push({ ...g, id: 'x' + ++dem }) }
+export const luuCoDinh = async (thang, v) => { kho.coDinh = { ...kho.coDinh, [thang]: v } }
+export const luuDoiSoat = async (moc, ghi) => { kho.moc.push(moc); if (ghi) kho.ghi.push(ghi) }
+export const themGhi = async g => { kho.ghi.push(g) }
 export const xoaGhi = async id => { kho.ghi = kho.ghi.filter(g => g.id !== id) }
 export const luuTuNgay = async n => { kho.tuNgay = n }
 export const nhanHang = async h => { kho.daNhan[h.ma] = (kho.daNhan[h.ma] || 0) + h.con }

@@ -7,8 +7,8 @@ create table public.tqd_dong (               -- mỗi dòng của một cửa h�
   primary key (cua, ma)
 );
 create index tqd_dong_ngay on public.tqd_dong (cua, ngay);
-create table public.tqd_cai_dat (khoa text primary key, gia_tri jsonb not null, sua_luc timestamptz not null default now());   -- tu_ngay, co_dinh, lan_lay
-create table public.tqd_gia (ma text primary key, gia numeric not null check (gia >= 0), sua_luc timestamptz not null default now());   -- giá nhập thật, theo ma của /phieu-nhap
+create table public.tqd_cai_dat (khoa text primary key, gia_tri jsonb not null, sua_luc timestamptz not null default now());   -- tu_ngay, co_dinh:<tháng>, lan_lay
+create table public.tqd_gia (ma text primary key, gia numeric not null check (gia >= 0), sua_luc timestamptz not null default now());   -- giá thật theo ma của /phieu-nhap; nl:<mã> = giá chung khi chưa có lần nhập nào có giá
 -- ho ở hai bảng dưới = nơi giữ tiền: 0 = tiền mặt của quán, 1 / 2 = tài khoản ngân hàng của hộ đó
 create table public.tqd_moc (                -- các lần đối soát
   id uuid primary key default gen_random_uuid(), ho int not null check (ho >= 0), ngay date not null, luc timestamptz not null,
@@ -73,30 +73,52 @@ $$;
 revoke all on function public.tqd_doc() from public, anon;
 grant execute on function public.tqd_doc() to authenticated;
 
--- Nhập hàng quán xuất sang vào kho Lab: phiếu nhập + tồn kho + dấu đã nhận, cùng thành công hoặc cùng không.
+-- Một lần đối soát: mốc + khoản tự ghi trong một giao dịch. id do app sinh, gửi lại không thành lần thứ hai. Quyền: RLS của hai bảng.
+create function public.tqd_doi_soat(p_moc jsonb, p_ghi jsonb) returns void language plpgsql set search_path to '' as $$
+begin
+  insert into public.tqd_moc (id, ho, ngay, luc, so_du, da_vao, chenh)
+    values ((p_moc->>'id')::uuid, (p_moc->>'ho')::int, (p_moc->>'ngay')::date, (p_moc->>'luc')::timestamptz, (p_moc->>'so_du')::numeric, (p_moc->>'da_vao')::numeric, (p_moc->>'chenh')::numeric)
+    on conflict (id) do nothing;
+  if not found or p_ghi is null or jsonb_typeof(p_ghi) = 'null' then return; end if;
+  insert into public.tqd_ghi (id, ho, sang, ngay, luc, chieu, so, viec, ghi_chu)
+    values ((p_ghi->>'id')::uuid, (p_ghi->>'ho')::int, (p_ghi->>'sang')::int, (p_ghi->>'ngay')::date, (p_ghi->>'luc')::timestamptz, p_ghi->>'chieu', (p_ghi->>'so')::numeric, p_ghi->>'viec', coalesce(p_ghi->>'ghi_chu', ''));
+end $$;
+revoke all on function public.tqd_doi_soat(jsonb, jsonb) from public, anon;
+grant execute on function public.tqd_doi_soat(jsonb, jsonb) to authenticated;
+
+-- Nhập hàng quán xuất sang vào kho Lab: phiếu + tồn kho + dấu đã nhận, cùng thành công hoặc cùng không.
 -- Lượng do máy chủ tự tính (đã xuất − đã nhận) nên bấm hai lần không nhập đôi. p_ing null = tạo nguyên liệu mới.
+-- Quán giảm hoặc huỷ phiếu sau khi Lab đã nhập (còn lại âm) → trừ lại đúng nguyên liệu Lab đã nhập lần trước.
 create function public.tqd_nhan_hang(p_ma text, p_ing uuid) returns void language plpgsql set search_path to '' as $$
-declare d jsonb; n jsonb; con numeric; dv text; dv_lab text; he numeric; ing uuid := p_ing;
+declare d jsonb; n jsonb; con numeric; v_nl bigint; dv text; dv_lab text; he numeric; ing uuid := p_ing; nay date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 begin
   if not public.is_full() then raise exception 'Tài khoản này không có quyền'; end if;
   perform pg_advisory_xact_lock(hashtext('tqd_nhan'));
   select du_lieu into d from public.tqd_dong where cua = '/tieu-hao' and ma = p_ma and du_lieu->>'loai' = 'xuat_chi_mai';
-  if d is null then raise exception 'Không còn dòng xuất này, lấy số lại rồi thử'; end if;
-  con := (d->>'luong')::numeric - coalesce((select sum(luong) from public.tqd_nhan where ma = p_ma), 0);
-  if con <= 0 then raise exception 'Hàng này đã nhập vào Lab rồi'; end if;
-  select du_lieu into n from public.tqd_dong where cua = '/nguyen-lieu' and ma = 'nl:' || (d->>'ma_nl');
+  con := coalesce((d->>'luong')::numeric, 0) - coalesce((select sum(luong) from public.tqd_nhan where ma = p_ma), 0);
+  if con = 0 then raise exception 'Hàng này đã khớp với Lab rồi'; end if;
+  v_nl := coalesce((d->>'ma_nl')::bigint, (select ma_nl from public.tqd_nhan where ma = p_ma limit 1));
+  select du_lieu into n from public.tqd_dong where cua = '/nguyen-lieu' and ma = 'nl:' || v_nl;
   if n is null then raise exception 'Chưa có tên nguyên liệu, lấy số lại rồi thử'; end if;
   dv := n->>'don_vi_luu';
-  if ing is null then insert into public.ingredients (name, unit, stock_qty) values (n->>'ten', dv, 0) returning id into ing; end if;
+  if con < 0 then
+    select ingredient_id into ing from public.tqd_nhan where ma = p_ma and luong > 0 order by luc desc limit 1;
+    if ing is null then      -- nguyên liệu Lab đã bị xoá: không còn gì để trừ, chỉ đóng lại
+      insert into public.tqd_nhan (ma, ma_nl, luong) values (p_ma, v_nl, con); return;
+    end if;
+  elsif ing is null then insert into public.ingredients (name, unit, stock_qty) values (n->>'ten', dv, 0) returning id into ing; end if;
   select unit into dv_lab from public.ingredients where id = ing for update;
   if not found then raise exception 'Không thấy nguyên liệu trong Lab'; end if;
   he := case when dv = dv_lab then 1 when (dv, dv_lab) in (('g', 'kg'), ('ml', 'lít')) then 0.001 when (dv, dv_lab) in (('kg', 'g'), ('lít', 'ml')) then 1000 end;
   if he is null then raise exception 'Đơn vị không khớp: quán ghi %, Lab ghi %', dv, dv_lab; end if;
-  insert into public.ingredient_imports (ingredient_id, qty, unit, order_date, arrived_date, note)
-    values (ing, con * he, dv_lab, (d->>'ngay')::date, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'Quán Tứ Quý Đường xuất sang');
+  if con > 0 then
+    insert into public.ingredient_imports (ingredient_id, qty, unit, order_date, arrived_date, note) values (ing, con * he, dv_lab, (d->>'ngay')::date, nay, 'Quán Tứ Quý Đường xuất sang');
+    insert into public.tqd_noi (ma_nl, ingredient_id) values (v_nl, ing) on conflict (ma_nl) do update set ingredient_id = excluded.ingredient_id;
+  else
+    insert into public.ingredient_exports (ingredient_id, qty, unit, reason, note, exported_at) values (ing, -con * he, dv_lab, 'other', 'Quán Tứ Quý Đường giảm phiếu xuất sang', nay);
+  end if;
   update public.ingredients set stock_qty = round(coalesce(stock_qty, 0) + con * he, 4), updated_at = now() where id = ing;
-  insert into public.tqd_nhan (ma, ma_nl, luong, ingredient_id) values (p_ma, (d->>'ma_nl')::bigint, con, ing);
-  insert into public.tqd_noi (ma_nl, ingredient_id) values ((d->>'ma_nl')::bigint, ing) on conflict (ma_nl) do update set ingredient_id = excluded.ingredient_id;
+  insert into public.tqd_nhan (ma, ma_nl, luong, ingredient_id) values (p_ma, v_nl, con, ing);
 end $$;
 revoke all on function public.tqd_nhan_hang(text, uuid) from public, anon;
 grant execute on function public.tqd_nhan_hang(text, uuid) to authenticated;
