@@ -190,3 +190,19 @@ describe('Lỗi máy soát độc lập tìm ra 27.12', () => {
   })
   it('hôm nay theo giờ Việt Nam', () => expect([homNayVN(Date.UTC(2026, 11, 26, 16, 59)), homNayVN(Date.UTC(2026, 11, 26, 17)), gioVN('2026-12-26T17:05:00.000Z')]).toEqual(['2026-12-26', '2026-12-27', '00:05']))
 })
+
+describe('Chủ quán hỏi 27.12: gói bỏ dở có bị tính doanh thu hai lần không?', () => {
+  // Khách nạp 1.350.000 → mua gói bằng tiền đã nạp → lấy 15 phần → bỏ, quán kết thúc không hoàn. Mua trả thẳng tiền mặt cũng vậy.
+  const giao = Array.from({ length: 15 }, (_, i) => ({ ngay: `2026-12-${String(9 + i).padStart(2, '0')}`, ho: 1, ho_ban: 1, loai: 'giao', gia_tri: 45000 }))
+  const doi = cach => ({
+    vi: cach === 'vi' ? [{ ngay: '2026-12-07', ho: 1, vao_that: 1350000, ra_that: 0 }, { ngay: '2026-12-08', ho: 1, vao_that: 0, ra_that: 1350000 }] : [],
+    doanhThu: [dt({ ngay: '2026-12-08', doanh_thu: 1350000, tien_goi: 1350000, [cach === 'vi' ? 'tru_tai_khoan' : 'tien_mat']: 1350000 })],
+    goi: [...giao, { ngay: '2026-12-24', ho: 1, ho_ban: 1, loai: 'het_quyen', gia_tri: 675000 }],
+  })
+  for (const cach of ['vi', 'tien_mat']) it('trả bằng ' + cach + ': ngày nạp 0đ, ngày mua 0đ, mỗi lần lấy 45.000đ, ngày kết thúc 675.000đ, cả tháng đúng 1.350.000đ', () => {
+    const so = doi(cach), ngay = n => bc(so, {}, n, n).doanhThu
+    expect([ngay('2026-12-07'), ngay('2026-12-08'), ngay('2026-12-09'), ngay('2026-12-23'), ngay('2026-12-24')]).toEqual([0, 0, 45000, 45000, 675000])
+    expect(bc(so, {}, '2026-12-01', '2026-12-31').doanhThu).toBe(1350000)
+    expect(dangGiu({ ...rong(), ...so }, '2026-12-31').tong).toBe(0)
+  })
+})
