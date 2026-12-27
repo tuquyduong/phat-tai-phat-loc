@@ -1,10 +1,10 @@
 // Báo cáo Tứ Quý Đường: mỗi luật tiền một ca. Số nhỏ, tính tay được.
 import { describe, it, expect } from 'vitest'
-import { baoCao, lanNhap, giaBinhQuan, vonMonLamSan, dangGiu, hangCho, ngayLech, khoTrongKy } from '../src/lib/tqd'
+import { baoCao, lanNhap, giaBinhQuan, vonMonLamSan, dangGiu, hangCho, ngayLech, khoTrongKy, dungTungNgay } from '../src/lib/tqd'
 
 const N = '2026-12-10'
 const dt = o => ({ ngay: N, ho: 1, so_don: 1, don_huy: 0, doanh_thu: 0, giam: 0, phi_ship: 0, hoan: 0, tien_mat: 0, chuyen_khoan: 0, tru_tai_khoan: 0, san: 0, phi_giao_that: 0, phi_huy_giao: 0, giam_san: 0, tien_goi: 0, ...o })
-const rong = () => ({ nguyenLieu: [{ ma_nl: 1, ten: 'Trà', don_vi_luu: 'g' }, { ma_nl: 2, ten: 'Cam', don_vi_luu: 'g' }], tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [] })
+const rong = () => ({ nguyenLieu: [{ ma_nl: 1, ten: 'Trà', don_vi_luu: 'g' }, { ma_nl: 2, ten: 'Cam', don_vi_luu: 'g' }], tieuHao: [], ban: [], doanhThu: [], phieuNhap: [], phaChe: [], goi: [], vi: [], giuKhach: [], monBo: [] })
 const nhap = (ma, ma_nl, ngay, so_luong, gia) => ({ ma, ma_nl, ngay, so_luong, gia })
 const bc = (so, them = {}, tu = N, den = N, homNay = '2026-12-31') => baoCao({ ...rong(), ...so }, them, tu, den, homNay)
 
@@ -90,7 +90,7 @@ describe('Món làm sẵn', () => {
 describe('Tiền khách, hàng chờ, tự kiểm', () => {
   it('đang giữ = trong ví + gói chưa lấy, cộng dồn từ đầu', () => {
     const so = { ...rong(), vi: [{ ngay: '2026-12-01', vao_that: 1000, ra_that: 200 }, { ngay: N, vao_that: 0, ra_that: 300 }, { ngay: '2026-12-20', vao_that: 9, ra_that: 0 }], doanhThu: [dt({ tien_goi: 700 })], goi: [{ ngay: N, loai: 'giao', gia_tri: 100 }] }
-    expect(dangGiu(so, N)).toEqual({ trongVi: 500, goiConLai: 600, tong: 1100 })
+    expect(dangGiu(so, N)).toEqual({ trongVi: 500, theQua: 0, goiConLai: 600, tong: 1100 })
   })
   it('hàng đã nhập thì hết chờ, POS tăng thì hiện phần thêm, POS huỷ bớt thì ra số âm', () => {
     const h = (ma, luong) => ({ ma, ma_nl: 1, ngay: N, loai: 'xuat_chi_mai', luong })
@@ -126,4 +126,35 @@ describe('Ngày bắt đầu bán thật', () => {
     expect([ca.doanhThu, ca.chiPhi, ca.khach.nap, ca.mon.length]).toEqual([dung.doanhThu, dung.chiPhi, dung.khach.nap, dung.mon.length])
     expect(ca.doanhThu).toBeLessThan(baoCao(d.so, { ...d, tuNgay: '' }, '2026-12-01', '2026-12-31', '2026-12-26').doanhThu)
   })
+})
+
+describe('Gói khách bỏ dở (CM13 = A)', () => {
+  it('kết thúc gói KHÔNG hoàn: phần chưa lấy là doanh thu ngày kết thúc; có hoàn thì không. Cả đời gói cộng lại đúng bằng tiền khách trả', () => {
+    const so = { doanhThu: [dt({ ngay: '2026-12-01', doanh_thu: 1350000, tien_goi: 1350000 })], goi: [{ ngay: '2026-12-05', ho: 1, ho_ban: 1, loai: 'giao', gia_tri: 900000 }, { ngay: N, ho: 1, ho_ban: 1, loai: 'het_quyen', gia_tri: 450000 }] }
+    expect(bc(so).doanhThu).toBe(450000); expect(bc(so).chiTietThu.ho).toEqual([{ ho: 1, tien: 450000 }])
+    expect(bc(so, {}, '2026-12-01', '2026-12-31').doanhThu).toBe(1350000)
+    expect(bc({ goi: [{ ngay: N, ho: 1, loai: 'tra_lai', gia_tri: 450000 }] }).doanhThu).toBe(0)
+  })
+})
+describe('Món làm sẵn bỏ đi', () => {
+  const so = { phieuNhap: [nhap('a', 2, '2026-12-01', 1000, 50)], phaChe: [{ so_phieu: 'P', ngay: N, mon_id: 9, so_ra: 10, ma_nl: 2, tp_mon_id: null, luong: 1000 }] }
+  it('hỏng tính vào hao hụt, kiểm kê thiếu / dư vào kiểm kê, theo tiền nguyên liệu mỗi phần', () => {
+    const r = bc({ ...so, monBo: [{ ngay: N, mon_id: 9, loai: 'hong', so_phan: 2 }, { ngay: N, mon_id: 9, loai: 'kiem_ke', so_phan: -1 }] })
+    expect(r.chiTietChi.nl).toMatchObject({ hao_hut: 10000, kiem_ke: -5000 })
+  })
+  it('nguyên liệu của món đó chưa có giá thì báo thiếu, không coi là 0', () => {
+    expect(bc({ ...so, phieuNhap: [nhap('a', 2, '2026-12-01', 1000, null)], monBo: [{ ngay: N, mon_id: 9, loai: 'hong', so_phan: 2 }] }).thieuGia).toEqual([2])
+  })
+})
+describe('Đang giữ của khách theo số POS chụp', () => {
+  it('lấy dòng gần nhất rồi cộng phần thay đổi các ngày sau, không cộng lại phần đã có', () => {
+    const so = { ...rong(), giuKhach: [{ ngay: '2026-12-08', tien_nap: 1000, gift_chua_nhap: 200, goi_chua_lay: 300, thuong_nap: 77, qua: 88 }], vi: [{ ngay: '2026-12-07', vao_that: 999, ra_that: 0 }, { ngay: '2026-12-09', vao_that: 50, ra_that: 20 }], doanhThu: [dt({ ngay: '2026-12-09', tien_goi: 500 })], goi: [{ ngay: '2026-12-09', loai: 'giao', gia_tri: 40 }] }
+    expect(dangGiu(so, '2026-12-08').tong).toBe(1500)
+    expect(dangGiu(so, '2026-12-09')).toEqual({ trongVi: 1030, theQua: 200, goiConLai: 760, tong: 1990 })
+  })
+})
+it('dùng từng ngày: cộng lại bằng tổng đã dùng trong khoảng', () => {
+  const h = (ngay, loai, luong) => ({ ngay, ma_nl: 1, loai, luong }), so = { phieuNhap: [], tieuHao: [h('2026-12-01', 'ban', 5), h('2026-12-01', 'hao_hut', 1), h('2026-12-02', 'xuat_chi_mai', 9), h('2026-12-03', 'pha_che', 4), h('2026-12-09', 'ban', 100)] }
+  expect(dungTungNgay(so, 1, '2026-12-01', '2026-12-05')).toEqual([{ ngay: '2026-12-03', luong: 4 }, { ngay: '2026-12-01', luong: 6 }])
+  expect(khoTrongKy(so, '2026-12-01', '2026-12-05')[0].dung).toBe(10)
 })

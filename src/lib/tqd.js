@@ -1,7 +1,7 @@
 // ============================================
 // TỨ QUÝ ĐƯỜNG · BÁO CÁO — mọi phép tính, ở MỘT chỗ. Chỉ tính, không đọc / ghi gì.
-// Dữ liệu vào đúng dạng HOP_DONG_CHI_MAI.md bản 2 (kho POS): mỗi mảng là một cửa.
-//   so = { nguyenLieu, tieuHao, ban, doanhThu, phieuNhap, phaChe, goi, vi }
+// Dữ liệu vào đúng dạng HOP_DONG_CHI_MAI.md bản 3 (kho POS): mỗi mảng là một cửa.
+//   so = { nguyenLieu, tieuHao, ban, doanhThu, phieuNhap, phaChe, goi, vi, tien, giuKhach, monBo }
 // Giá bên Chi Mai: gia = { [ma của dòng nhập]: giá thật / đơn vị lưu }
 // Chi phí cố định: coDinh = { 'YYYY-MM': [{ ten, thang }] } — tiền mỗi tháng, chia đều cho số ngày của tháng. Tháng chưa ghi dùng số của tháng ghi gần nhất trước đó.
 // Hai hộ tính gộp (chủ quán 26.12: "2 hộ là 1"), không bù trừ.
@@ -86,10 +86,12 @@ export function baoCao(so, { gia = {}, coDinh = {}, tuNgay = '' }, tu, den, homN
   const dt = trong(so.doanhThu, tu, den), goi = trong(so.goi, tu, den), vi = trong(so.vi, tu, den)
   const ban = trong(so.ban, tu, den), hao = trong(so.tieuHao, tu, den)
 
-  // ── Doanh thu: tiền bán, bỏ tiền gói bán trước, cộng phần gói đã giao, trừ hoàn khách
+  // ── Doanh thu: tiền bán, bỏ tiền gói bán trước, cộng phần gói đã giao, cộng gói khách bỏ dở không hoàn (chủ quán chốt 27.12, CM13 = A:
+  //    tính vào ngày kết thúc gói), trừ hoàn khách. Gói trả lại tiền (tra_lai) không phải doanh thu.
   const banHang = tong(dt, d => d.doanh_thu) - tong(dt, d => d.tien_goi)
   const goiGiao = tong(goi.filter(g => g.loai === 'giao'), g => g.gia_tri), hoan = tong(dt, d => d.hoan)
-  const doanhThu = banHang + goiGiao - hoan
+  const goiBo = tong(goi.filter(g => g.loai === 'het_quyen'), g => g.gia_tri)
+  const doanhThu = banHang + goiGiao + goiBo - hoan
 
   // ── Nguyên liệu: pha tại quầy + hao hụt + kiểm kê theo lượng dùng; món làm sẵn theo số phần ĐÃ BÁN
   const nl = { ban: 0, lam_san: 0, hao_hut: 0, kiem_ke: 0 }, thieu = new Set()
@@ -106,6 +108,8 @@ export function baoCao(so, { gia = {}, coDinh = {}, tuNgay = '' }, tu, den, homN
     m.so += b.so_ly; m.tien += b.doanh_thu
     if (m.lamSan) { const v = ls.von.get(b.mon_id); if (v == null) monThieu.add(b.mon_id); else nl.lam_san += b.so_ly * v }
   }
+  // Món làm sẵn bỏ đi (hỏng, hết hạn, làm lại…) và kiểm kê thiếu trong tủ: nấu ra mà không bán được nên phải tính tiền riêng
+  for (const b of trong(so.monBo, tu, den)) { const v = ls.von.get(b.mon_id); if (v == null) monThieu.add(b.mon_id); else nl[b.loai === 'kiem_ke' ? 'kiem_ke' : 'hao_hut'] += b.so_phan * v }
   for (const id of monThieu) for (const d of so.phaChe) if (d.mon_id === id && d.ma_nl != null && bq.get(d.ma_nl) == null) thieu.add(d.ma_nl)
   const nguyenLieu = nl.ban + nl.lam_san + nl.hao_hut + nl.kiem_ke
   const giaoHang = tong(dt, d => d.phi_giao_that) + tong(dt, d => d.phi_huy_giao)
@@ -119,9 +123,9 @@ export function baoCao(so, { gia = {}, coDinh = {}, tuNgay = '' }, tu, den, homN
   return {
     doanhThu, chiPhi, conLai: doanhThu - chiPhi,
     chiTietThu: {
-      banHang, goiGiao, hoan, soDon: tong(dt, d => d.so_don) - tong(dt, d => d.don_huy),
+      banHang, goiGiao, goiBo, hoan, soDon: tong(dt, d => d.so_don) - tong(dt, d => d.don_huy),
       cach: { tien_mat: tong(dt, d => d.tien_mat), chuyen_khoan: tong(dt, d => d.chuyen_khoan), tru_tai_khoan: tong(dt, d => d.tru_tai_khoan), san: tong(dt, d => d.san) },
-      ho: [1, 2].map(h => ({ ho: h, tien: tong(dt.filter(d => d.ho === h), d => d.doanh_thu - d.tien_goi - d.hoan) + tong(goi.filter(g => g.ho === h && g.loai === 'giao'), g => g.gia_tri) })).filter(x => x.tien),
+      ho: [1, 2].map(h => ({ ho: h, tien: tong(dt.filter(d => d.ho === h), d => d.doanh_thu - d.tien_goi - d.hoan) + tong(goi.filter(g => g.ho === h && (g.loai === 'giao' || g.loai === 'het_quyen')), g => g.gia_tri) })).filter(x => x.tien),
     },
     chiTietChi: { nguyenLieu, nl, giaoHang, coDinh: coDinhKy },
     khach: { nap: tong(vi, v => v.vao_that), tieu: tong(vi, v => v.ra_that) },
@@ -134,12 +138,14 @@ export function congNgay(iso, n) {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 }
 
-// Tiền khách trả trước mà quán đang giữ, tính tới hết ngày `den`: trong ví + gói chưa lấy
+// Tiền khách trả trước mà quán đang giữ, tính tới hết ngày `den`. Có dòng POS chụp (/giu-khach) thì bắt đầu từ dòng gần nhất, đúng từng đồng với Sổ sách POS,
+// rồi cộng phần thay đổi của các ngày sau dòng đó. Chưa có dòng nào thì cộng từ ngày đầu (lệch vài khoản POS chỉnh tay).
 export function dangGiu(so, den) {
-  const den_ = ds => ds.filter(d => d.ngay <= den)
-  const trongVi = tong(den_(so.vi), v => v.vao_that - v.ra_that)
-  const goiConLai = tong(den_(so.doanhThu), d => d.tien_goi) - tong(den_(so.goi), g => g.gia_tri)
-  return { trongVi, goiConLai, tong: trongVi + goiConLai }
+  const g = so.giuKhach.filter(x => x.ngay <= den).sort((a, b) => a.ngay.localeCompare(b.ngay)).at(-1)
+  const sau = ds => ds.filter(d => d.ngay <= den && (!g || d.ngay > g.ngay))
+  const trongVi = (g?.tien_nap || 0) + tong(sau(so.vi), v => v.vao_that - v.ra_that), theQua = g?.gift_chua_nhap || 0
+  const goiConLai = (g?.goi_chua_lay || 0) + tong(sau(so.doanhThu), d => d.tien_goi) - tong(sau(so.goi), x => x.gia_tri)
+  return { trongVi, theQua, goiConLai, tong: trongVi + theQua + goiConLai }
 }
 
 // Hàng quán xuất sang Chi Mai: còn bao nhiêu chưa nhập vào Lab. daNhan = { [ma]: lượng đã nhập (đơn vị lưu) }
@@ -164,4 +170,10 @@ export function khoTrongKy(so, tu, den) {
   for (const p of so.phieuNhap) if (p.ngay <= den) o(p.ma_nl)[p.ngay < tu ? 'dau' : 'nhap'] += p.so_luong
   for (const h of so.tieuHao) if (h.ngay <= den) { const x = o(h.ma_nl); if (h.ngay < tu) x.dau -= h.luong; else if (h.loai in x) x[h.loai] += h.luong }
   return [...m.values()].map(x => { const dung = x.ban + x.pha_che + x.hao_hut + x.kiem_ke; return { ...x, dung, con: x.dau + x.nhap - dung - x.xuat_chi_mai } })
+}
+// Một nguyên liệu: từng ngày trong khoảng dùng bao nhiêu (không kể xuất sang Chi Mai), ngày mới trước
+export function dungTungNgay(so, ma_nl, tu, den) {
+  const m = new Map()
+  for (const h of trong(so.tieuHao, tu, den)) if (h.ma_nl === ma_nl && h.loai in DUNG) m.set(h.ngay, (m.get(h.ngay) || 0) + h.luong)
+  return [...m].map(([ngay, luong]) => ({ ngay, luong })).sort((a, b) => b.ngay.localeCompare(a.ngay))
 }

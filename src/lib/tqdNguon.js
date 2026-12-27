@@ -3,7 +3,7 @@
 import { supabase } from './supabase'
 import { getTodayString } from './helpers'
 
-const CUA = { nguyenLieu: '/nguyen-lieu', tieuHao: '/tieu-hao', ban: '/ban', doanhThu: '/doanh-thu', phieuNhap: '/phieu-nhap', phaChe: '/pha-che', goi: '/goi', vi: '/vi', tien: '/tien', ket: '/ket' }
+const CUA = { nguyenLieu: '/nguyen-lieu', tieuHao: '/tieu-hao', ban: '/ban', doanhThu: '/doanh-thu', phieuNhap: '/phieu-nhap', phaChe: '/pha-che', goi: '/goi', vi: '/vi', tien: '/tien', giuKhach: '/giu-khach', monBo: '/mon-bo' }
 const TEN_CO_DINH = ['Tiền nhà', 'Lương nhân viên', 'Điện, nước, mạng', 'Khác']
 const hai = n => String(n).padStart(2, '0')
 const gioChu = iso => { if (!iso) return ''; const d = new Date(iso), n = `${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}`; return `${hai(d.getHours())}:${hai(d.getMinutes())} ${n === getTodayString() ? 'hôm nay' : `ngày ${hai(d.getDate())}/${hai(d.getMonth() + 1)}`}` }

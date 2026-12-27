@@ -1,63 +1,76 @@
 // ============================================
 // TỨ QUÝ ĐƯỜNG · TIỀN MẶT và TIỀN TRONG TÀI KHOẢN — chỉ tính, không đọc / ghi gì.
-// so.ket  : mỗi ngày một dòng, số do POS tính (Đối soát › Két): { ngay, dau_ngay, so_theo_so, so_dem, chenh, de_lai }  (chưa đếm / chưa có mốc = null)
-// so.tien : { ngay, ho, cach: 'tien_mat' | 'chuyen_khoan', ban, nap, san_ve, tra_ra } — số dương, tra_ra là tiền trả lại khách
-// tk.moc  : các lần đối soát (số dư THẬT xem ở app ngân hàng): [{ id, ho, ngay, luc, so_du, da_vao, chenh }]; da_vao = tiền khách đã vào ngày đó tính tới lúc đối soát
-// tk.ghi  : tiền chủ quán tự ghi, không bắt buộc: [{ id, ho, ngay, luc, chieu: 'di' | 'vao', so, viec, ghi_chu }]. CHỈ để khớp tài khoản, không vào chi phí.
-//           luc = giờ có hiệu lực (ISO); ghi cùng ngày với lần đối soát thì chỉ khoản có luc SAU lần đó mới đổi số dư
+// Ba "nơi" giữ tiền, cùng một cách tính và đối soát: 0 = tiền mặt của quán (gộp hai két), 1 / 2 = tài khoản ngân hàng của hộ đó.
+// so.tien : cửa /tien của POS: { ngay, ho, cach: 'tien_mat' | 'chuyen_khoan', ban, thu_no, nap, tra_ra, rong } — tiền KHÁCH đưa vào / trả lại khách
+// tk.moc  : các lần đối soát (số THẬT đếm được / xem ở app ngân hàng): [{ id, ho: nơi, ngay, luc, so_du, da_vao, chenh }]; da_vao = tiền khách đã vào ngày đó tính tới lúc đối soát
+// tk.ghi  : tiền chủ quán tự ghi, không bắt buộc: [{ id, ho: nơi, ngay, luc, chieu: 'di' | 'vao', so, viec, ghi_chu, sang }]. CHỈ để khớp tiền, không vào chi phí.
+//           sang = nơi nhận khi chuyển giữa hai nơi (nộp tiền mặt vào tài khoản) → một khoản, bớt bên này, thêm bên kia.
+//           luc = giờ có hiệu lực (ISO); cùng ngày với lần đối soát thì chỉ khoản có luc SAU lần đó mới đổi số
 // ============================================
 const tong = (ds, f) => ds.reduce((s, x) => s + (Number(f(x)) || 0), 0)
-export const rong = d => (d.ban || 0) + (d.nap || 0) + (d.san_ve || 0) - (d.tra_ra || 0)
-const gop = ds => ({ ban: tong(ds, d => d.ban), nap: tong(ds, d => d.nap), san_ve: tong(ds, d => d.san_ve), tra_ra: tong(ds, d => d.tra_ra), rong: tong(ds, rong) })
-
-// Tiền mặt của một khoảng ngày + tình trạng két ở ngày cuối cùng có số
-export function tienMat(so, tu, den) {
-  const ds = so.tien.filter(d => d.cach === 'tien_mat' && d.ngay >= tu && d.ngay <= den)
-  const ket = so.ket.filter(k => k.ngay >= tu && k.ngay <= den).sort((a, b) => a.ngay.localeCompare(b.ngay))
-  const k = ket.at(-1) || null, dem = ket.filter(x => x.so_dem != null)
-  return {
-    ...gop(ds), ket: k,
-    trongKet: !k ? null : k.so_dem != null ? k.de_lai ?? k.so_dem : k.so_theo_so,      // đã đếm: số để lại; chưa đếm: số theo sổ
-    layRa: tong(dem, x => x.so_dem - (x.de_lai ?? x.so_dem)),
-    lech: tong(dem, x => x.chenh), soNgayLech: dem.filter(x => x.chenh).length, chuaDem: ket.filter(x => x.so_dem == null).map(x => x.ngay),
-    tungNgay: ket.map(x => ({ ngay: x.ngay, rong: tong(ds.filter(d => d.ngay === x.ngay), rong), layRa: x.so_dem == null ? null : x.so_dem - (x.de_lai ?? x.so_dem), chenh: x.so_dem == null ? null : x.chenh })),
-  }
-}
-
+const COT = ['ban', 'thu_no', 'nap', 'tra_ra', 'rong']
+const gop = ds => Object.fromEntries(COT.map(c => [c, tong(ds, d => d[c])]))
+const cua = noi => noi === 0 ? d => d.cach === 'tien_mat' : d => d.cach === 'chuyen_khoan' && d.ho === noi
 const theoLuc = (a, b) => a.ngay.localeCompare(b.ngay) || a.luc.localeCompare(b.luc)
-export const mocGanNhat = (moc, ho, den) => moc.filter(x => x.ho === ho && x.ngay <= den).sort(theoLuc).at(-1) || null
+export const truocMot = luc => new Date(new Date(luc).getTime() - 1).toISOString()
+export const mocGanNhat = (moc, noi, den) => moc.filter(x => x.ho === noi && x.ngay <= den).sort(theoLuc).at(-1) || null
 
-// Số dư một tài khoản tới hết ngày `den` = số thật lần đối soát gần nhất + tiền khách vào từ lúc đó + khoản bạn ghi. Chưa đối soát lần nào → null.
-export function soDu(so, tk, ho, den) {
-  const m = mocGanNhat(tk.moc, ho, den)
+// Một khoản làm tiền ở các nơi `ds` tăng (+), giảm (−) hay không đổi (chuyển qua lại trong cùng nhóm)
+export const huong = (g, ds) => (ds.includes(g.ho) ? (g.chieu === 'di' ? -1 : 1) : 0) + (g.sang != null && ds.includes(g.sang) ? 1 : 0)
+
+// Tiền phải có ở một nơi tới hết ngày `den` = số thật lần đối soát gần nhất + tiền khách vào từ lúc đó + khoản bạn ghi. Chưa đối soát lần nào → null.
+export function soDu(so, tk, noi, den) {
+  const m = mocGanNhat(tk.moc, noi, den)
   if (!m) return null
-  const khach = tong(so.tien.filter(d => d.cach === 'chuyen_khoan' && d.ho === ho && d.ngay >= m.ngay && d.ngay <= den), rong) - (m.da_vao || 0)
-  const ghi = tk.ghi.filter(g => g.ho === ho && g.ngay <= den && (g.ngay > m.ngay || (g.ngay === m.ngay && g.luc > m.luc)))
-  const di = tong(ghi.filter(g => g.chieu === 'di'), g => g.so), vao = tong(ghi.filter(g => g.chieu === 'vao'), g => g.so)
+  const khach = tong(so.tien.filter(d => cua(noi)(d) && d.ngay >= m.ngay && d.ngay <= den), d => d.rong) - (m.da_vao || 0)
+  const ghi = tk.ghi.filter(g => g.ngay <= den && (g.ngay > m.ngay || (g.ngay === m.ngay && g.luc > m.luc)))
+  const di = tong(ghi.filter(g => huong(g, [noi]) < 0), g => g.so), vao = tong(ghi.filter(g => huong(g, [noi]) > 0), g => g.so)
   return { so_du: m.so_du + khach + vao - di, moc: m, khach, di, vao }
 }
 
-export function taiKhoan(so, tk, tu, den, dsHo = [1, 2]) {
-  const ds = so.tien.filter(d => d.cach === 'chuyen_khoan' && d.ngay >= tu && d.ngay <= den)
-  const ghi = tk.ghi.filter(g => g.ngay >= tu && g.ngay <= den).sort((a, b) => theoLuc(b, a))
-  const ho = dsHo.map(h => ({ ho: h, ...gop(ds.filter(d => d.ho === h)), du: soDu(so, tk, h, den) }))
-  const ngay = [...new Set(ds.map(d => d.ngay))].sort()
+export function soTien(so, tk, dsNoi, tu, den) {
+  const trong = d => d.ngay >= tu && d.ngay <= den
+  const ds = so.tien.filter(d => trong(d) && dsNoi.some(n => cua(n)(d)))
+  const ghi = tk.ghi.filter(g => trong(g) && (dsNoi.includes(g.ho) || dsNoi.includes(g.sang))).sort((a, b) => theoLuc(b, a))
+  const noi = dsNoi.map(n => ({ ho: n, du: soDu(so, tk, n, den) }))
+  const doi = tk.moc.filter(m => trong(m) && dsNoi.includes(m.ho)).sort((a, b) => theoLuc(b, a))
+  const di = g => huong(g, dsNoi) < 0 ? g.so : 0
   return {
-    ...gop(ds), ho, tongDu: ho.every(h => h.du) ? tong(ho, h => h.du.so_du) : null,
-    ghi, di: tong(ghi.filter(g => g.chieu === 'di'), g => g.so), vaoThem: tong(ghi.filter(g => g.chieu === 'vao'), g => g.so),
-    doiSoat: tk.moc.filter(m => m.ngay >= tu && m.ngay <= den).sort((a, b) => theoLuc(b, a)),
-    tungNgay: ngay.map(n => ({ ngay: n, ho: dsHo.map(h => tong(ds.filter(d => d.ngay === n && d.ho === h), rong)) })),
+    ...gop(ds), noi, tongDu: noi.every(h => h.du) ? tong(noi, h => h.du.so_du) : null,
+    ghi, di: tong(ghi, di), vaoThem: tong(ghi.filter(g => huong(g, dsNoi) > 0), g => g.so), doiSoat: doi,
+    tungNgay: [...new Set([...ds, ...ghi, ...doi].map(d => d.ngay))].sort().map(n => ({
+      ngay: n, thu: dsNoi.map(h => tong(ds.filter(d => d.ngay === n && cua(h)(d)), d => d.rong)), di: tong(ghi.filter(g => g.ngay === n), di), doi: doi.find(m => m.ngay === n) || null })),
   }
+}
+
+// Các việc để chọn sẵn. "Nộp tiền mặt" nhìn từ két hay từ tài khoản đều ra CÙNG một khoản.
+const NOP = { 'Nộp vào TK Tứ Quý Đường': 1, 'Nộp vào TK Sami 15': 2 }
+export const VIEC = {
+  tm: { di: ['Nhập hàng', ...Object.keys(NOP), 'Lương', 'Rút dùng riêng', 'Khác'], vao: ['Thêm tiền lẻ', 'Khác'] },
+  tk: { di: ['Nhập hàng', 'Tiền nhà', 'Lương', 'Điện nước', 'Rút dùng riêng', 'Khác'], vao: ['Nộp tiền mặt', 'Kênh giao đồ ăn chuyển về', 'Khác'] },
+}
+export function khoan(noi, chieu, viec) {
+  if (noi === 0 && chieu === 'di' && NOP[viec]) return { ho: 0, chieu, sang: NOP[viec], viec: 'Nộp tiền mặt' }
+  if (noi !== 0 && chieu === 'vao' && viec === 'Nộp tiền mặt') return { ho: 0, chieu: 'di', sang: noi, viec }
+  return { ho: noi, chieu, sang: null, viec }
 }
 
 // Một lần đối soát: số thật so với số máy tính. chenh null = lần đầu. `viec` có thì phần thiếu / thừa được ghi luôn thành một khoản (để nhớ tiền đi đâu),
 // khoản đó nằm TRƯỚC mốc nên không trừ hai lần.
-export function doiSoat(so, tk, ho, ngay, soThat, luc, viec = '') {
-  const cu = soDu(so, tk, ho, ngay), chenh = cu ? soThat - cu.so_du : null
-  const daVao = tong(so.tien.filter(d => d.cach === 'chuyen_khoan' && d.ho === ho && d.ngay === ngay), rong)
+export function doiSoat(so, tk, noi, ngay, soThat, luc, viec = '') {
+  const cu = soDu(so, tk, noi, ngay), chenh = cu ? soThat - cu.so_du : null
+  const daVao = tong(so.tien.filter(d => cua(noi)(d) && d.ngay === ngay), d => d.rong)
   return {
-    moc: { ho, ngay, luc, so_du: soThat, da_vao: daVao, chenh },
-    ghi: viec && chenh ? { ho, ngay, luc: truocMot(luc), chieu: chenh < 0 ? 'di' : 'vao', so: Math.abs(chenh), viec, ghi_chu: 'Ghi lúc đối soát' } : null,
+    moc: { ho: noi, ngay, luc, so_du: soThat, da_vao: daVao, chenh },
+    ghi: viec && chenh ? { ...khoan(noi, chenh < 0 ? 'di' : 'vao', viec), ngay, luc: truocMot(luc), so: Math.abs(chenh), ghi_chu: 'Ghi lúc đối soát' } : null,
   }
 }
-export const truocMot = luc => new Date(new Date(luc).getTime() - 1).toISOString()
+
+// Giờ có hiệu lực của một khoản ghi tay. Hôm đó đã đối soát (ở nơi liên quan) thì theo lời chủ quán: trước hay sau lần đó.
+export const mocCungNgay = (moc, dsNoi, ngay) => moc.filter(m => m.ngay === ngay && dsNoi.includes(m.ho)).sort(theoLuc)
+export function gioGhi(moc, dsNoi, ngay, homNay, truoc, bayGio) {
+  const ms = mocCungNgay(moc, dsNoi, ngay)
+  if (ms.length && truoc) return truocMot(ms[0].luc)
+  const nen = ngay === homNay ? bayGio : new Date(ngay + 'T12:00:00').toISOString()
+  return ms.length && nen <= ms.at(-1).luc ? new Date(new Date(ms.at(-1).luc).getTime() + 1).toISOString() : nen
+}

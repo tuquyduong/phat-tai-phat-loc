@@ -9,12 +9,13 @@ create table public.tqd_dong (               -- mỗi dòng của một cửa h�
 create index tqd_dong_ngay on public.tqd_dong (cua, ngay);
 create table public.tqd_cai_dat (khoa text primary key, gia_tri jsonb not null, sua_luc timestamptz not null default now());   -- tu_ngay, co_dinh, lan_lay
 create table public.tqd_gia (ma text primary key, gia numeric not null check (gia >= 0), sua_luc timestamptz not null default now());   -- giá nhập thật, theo ma của /phieu-nhap
-create table public.tqd_moc (                -- các lần đối soát tài khoản
-  id uuid primary key default gen_random_uuid(), ho int not null, ngay date not null, luc timestamptz not null,
+-- ho ở hai bảng dưới = nơi giữ tiền: 0 = tiền mặt của quán, 1 / 2 = tài khoản ngân hàng của hộ đó
+create table public.tqd_moc (                -- các lần đối soát
+  id uuid primary key default gen_random_uuid(), ho int not null check (ho >= 0), ngay date not null, luc timestamptz not null,
   so_du numeric not null, da_vao numeric not null default 0, chenh numeric
 );
-create table public.tqd_ghi (                -- tiền chủ quán tự ghi, chỉ để khớp tài khoản
-  id uuid primary key default gen_random_uuid(), ho int not null, ngay date not null, luc timestamptz not null,
+create table public.tqd_ghi (                -- tiền chủ quán tự ghi, chỉ để khớp tiền; sang = nơi nhận khi nộp tiền mặt vào tài khoản
+  id uuid primary key default gen_random_uuid(), ho int not null check (ho >= 0), sang int check (sang <> ho and chieu = 'di'), ngay date not null, luc timestamptz not null,
   chieu text not null check (chieu in ('di', 'vao')), so numeric not null check (so > 0), viec text not null, ghi_chu text not null default ''
 );
 create table public.tqd_noi (ma_nl bigint primary key, ingredient_id uuid not null references public.ingredients(id) on delete cascade);   -- nguyên liệu POS ↔ Lab

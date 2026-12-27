@@ -10,7 +10,7 @@ function posGia({ dong = {}, chan = () => null } = {}) {
   return { goi, fetch: async (url, o) => {
     const u = new URL(url), cua = u.pathname.replace('/api/chimai', ''), p = Object.fromEntries(u.searchParams); goi.push({ cua, ...p, khoa: o.headers.Authorization })
     const c = chan(cua, p, goi.length); if (c instanceof Error) throw c; if (c) return new Response(JSON.stringify(c.b ?? { error: 'x', code: 'Y' }), { status: c.s ?? 200 })
-    if (['/tien', '/ket'].includes(cua) && !dong[cua]) return new Response('{"error":"x","code":"KHONG_CO_CUA"}', { status: 404 })
+    if (['/tien', '/mon-bo', '/giu-khach'].includes(cua) && !dong[cua]) return new Response('{"error":"x","code":"KHONG_CO_CUA"}', { status: 404 })
     const ds = (dong[cua] || []).filter(d => !p.tu || (d.ngay >= p.tu && d.ngay <= p.den)), t = +p.trang
     return new Response(JSON.stringify({ success: true, data: ds.slice((t - 1) * 500, t * 500), trang: t, con_nua: ds.length > t * 500 }))
   } }
@@ -27,9 +27,9 @@ describe('Lấy khoảng nào', () => {
     expect(keHoach(l, '2027-01-20').viec.filter(v => v.tu).every(v => v.tu === '2027-01-14')).toBe(true)
     expect(cua(keHoach(l, '2027-01-31'), '/ban')[0].tu).toBe('2027-01-14')
   })
-  it('sang tháng mới: ba cửa tiền lấy lại từ đầu, chỉ một lần', () => {
+  it('sang tháng mới: bốn cửa tiền lấy lại từ đầu, chỉ một lần', () => {
     const k = keHoach({ ngay: '2027-01-31', het: '2027-01-02', ban3: true }, '2027-02-01')
-    expect(['/doanh-thu', '/goi', '/vi'].map(c => cua(k, c)[0].tu)).toEqual([NGAY_DAU, NGAY_DAU, NGAY_DAU]); expect(cua(k, '/ban')[0].tu).toBe('2027-01-25')
+    expect(['/doanh-thu', '/goi', '/vi', '/tien'].map(c => cua(k, c)[0].tu)).toEqual(Array(4).fill(NGAY_DAU)); expect(cua(k, '/mon-bo')[0].tu).toBe('2027-01-25'); expect(cua(k, '/ban')[0].tu).toBe('2027-01-25')
     expect(cua(keHoach({ ...k.lanLay, ban3: true }, '2027-02-02'), '/vi')[0].tu).toBe('2027-01-26')
   })
   it('ngày tính theo giờ Việt Nam', () => expect([ngayVN(Date.UTC(2026, 11, 26, 16, 59)), ngayVN(Date.UTC(2026, 11, 26, 17, 0))]).toEqual(['2026-12-26', '2026-12-27']))
@@ -54,7 +54,8 @@ describe('Đọc POS', () => {
   it('POS chưa mở phần tiền thì bỏ qua và ghi nhớ; một cửa hỏng thì cả lần lấy hỏng, không trả nửa vời', async () => {
     const p = posGia(), r = await layHet(null, '2026-12-26', { khoa: 'K', goi: p.fetch, nghi })
     expect([r.goi.length, r.lanLay.ban3]).toEqual([8, false])
-    const p3 = posGia({ dong: { '/tien': [{ ma: 't', ngay: '2026-12-02' }], '/ket': [] } }); expect((await layHet(r.lanLay, '2026-12-27', { khoa: 'K', goi: p3.fetch, nghi }))).toMatchObject({ lanLay: { ban3: true } })
+    const p3 = posGia({ dong: { '/tien': [{ ma: 't', ngay: '2026-12-02' }], '/mon-bo': [], '/giu-khach': [{ ma: 'gk:2026-12-27', ngay: '2026-12-27', tien_nap: 5 }] } }); const r3 = await layHet(r.lanLay, '2026-12-27', { khoa: 'K', goi: p3.fetch, nghi }); expect(r3.lanLay.ban3).toBe(true)
+    expect(r3.goi.find(g => g.cua === '/giu-khach')).toMatchObject({ tu: '2026-12-27', den: '2026-12-27' })      // giữ dòng các ngày cũ
     expect(p3.goi.find(g => g.cua === '/tien').tu).toBe(NGAY_DAU)                        // POS vừa mở: lấy từ đầu, không chỉ 7 ngày
     await expect(layHet(null, '2026-12-26', { khoa: 'K', goi: posGia({ chan: c => c === '/vi' ? { s: 503 } : null }).fetch, nghi })).rejects.toThrow(/mất kết nối/)
   })
