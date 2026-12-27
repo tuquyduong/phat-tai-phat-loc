@@ -90,7 +90,7 @@ describe('Món làm sẵn', () => {
 describe('Tiền khách, hàng chờ, tự kiểm', () => {
   it('đang giữ = trong ví + gói chưa lấy, cộng dồn từ đầu', () => {
     const so = { ...rong(), vi: [{ ngay: '2026-12-01', vao_that: 1000, ra_that: 200 }, { ngay: N, vao_that: 0, ra_that: 300 }, { ngay: '2026-12-20', vao_that: 9, ra_that: 0 }], doanhThu: [dt({ tien_goi: 700 })], goi: [{ ngay: N, loai: 'giao', gia_tri: 100 }] }
-    expect(dangGiu(so, N)).toEqual({ trongVi: 500, theQua: 0, goiConLai: 600, tong: 1100 })
+    expect(dangGiu(so, N)).toEqual({ tach: false, trongVi: 500, theQua: 0, goiConLai: 600, tong: 1100 })
   })
   it('hàng đã nhập thì hết chờ, POS tăng thì hiện phần thêm, POS huỷ bớt thì ra số âm', () => {
     const h = (ma, luong) => ({ ma, ma_nl: 1, ngay: N, loai: 'xuat_chi_mai', luong })
@@ -150,7 +150,7 @@ describe('Đang giữ của khách theo số POS chụp', () => {
   it('lấy dòng gần nhất rồi cộng phần thay đổi các ngày sau, không cộng lại phần đã có', () => {
     const so = { ...rong(), giuKhach: [{ ngay: '2026-12-08', tien_nap: 1000, gift_chua_nhap: 200, goi_chua_lay: 300, thuong_nap: 77, qua: 88 }], vi: [{ ngay: '2026-12-07', vao_that: 999, ra_that: 0 }, { ngay: '2026-12-09', vao_that: 50, ra_that: 20 }], doanhThu: [dt({ ngay: '2026-12-09', tien_goi: 500 })], goi: [{ ngay: '2026-12-09', loai: 'giao', gia_tri: 40 }] }
     expect(dangGiu(so, '2026-12-08').tong).toBe(1500)
-    expect(dangGiu(so, '2026-12-09')).toEqual({ trongVi: 1030, theQua: 200, goiConLai: 760, tong: 1990 })
+    expect(dangGiu(so, '2026-12-09')).toMatchObject({ trongVi: 1030, theQua: 200, goiConLai: 760, tong: 1990 })
   })
 })
 it('dùng từng ngày: cộng lại bằng tổng đã dùng trong khoảng', () => {
@@ -176,6 +176,11 @@ describe('Lỗi máy soát độc lập tìm ra 27.12', () => {
   it('đang giữ của khách ngày đã qua: tính cả tiền vào sau lần bấm cuối ngày đó', () => {
     const so = { ...rong(), giuKhach: [{ ngay: '2026-12-10', tien_nap: 1000, gift_chua_nhap: 0, goi_chua_lay: 0 }, { ngay: '2026-12-11', tien_nap: 1700, gift_chua_nhap: 0, goi_chua_lay: 0 }], vi: [{ ngay: '2026-12-10', vao_that: 1500, ra_that: 0 }, { ngay: '2026-12-11', vao_that: 200, ra_that: 0 }] }
     expect([dangGiu(so, '2026-12-10').tong, dangGiu(so, '2026-12-11').tong, dangGiu(so, '2026-12-09').tong]).toEqual([1500, 1700, 0])
+  })
+  it('đang giữ của khách ngày đã qua, có thẻ quà: bán thẻ hay nhập thẻ hôm sau không làm sai ngày trước', () => {
+    const g = (tien_nap, gift_chua_nhap) => ({ ...rong(), giuKhach: [{ ngay: '2026-12-11', tien_nap, gift_chua_nhap, goi_chua_lay: 0 }] }), v = (ngay, vao_that) => ({ ngay, vao_that, ra_that: 0 })
+    expect(dangGiu({ ...g(0, 500), vi: [v('2026-12-11', 500)] }, '2026-12-10').tong).toBe(0)                  // bán thẻ ngày 11
+    expect(dangGiu({ ...g(500, 0), vi: [v('2026-12-09', 500)] }, '2026-12-10').tong).toBe(500)                 // bán ngày 9, khách nhập thẻ ngày 11
   })
   it('quán giảm hoặc huỷ phiếu xuất sau khi Lab đã nhập: báo Lab thừa', () => {
     const h = luong => ({ tieuHao: [{ ma: 'th:2026-12-22:-:7:xuat_chi_mai', ngay: '2026-12-22', ma_nl: 7, loai: 'xuat_chi_mai', luong }] }), nhan = { 'th:2026-12-22:-:7:xuat_chi_mai': 300 }

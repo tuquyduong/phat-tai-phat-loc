@@ -37,8 +37,8 @@ const caiDat = (khoa, gia_tri) => supabase.from('tqd_cai_dat').upsert({ khoa, gi
 export const luuTuNgay = n => caiDat('tu_ngay', n)
 export const luuCoDinh = (thang, ds) => caiDat(CD + thang, ds)                 // mỗi tháng một dòng: hai người sửa hai tháng không đè nhau
 export const luuGia = v => supabase.from('tqd_gia').upsert(Object.entries(v).map(([ma, gia]) => ({ ma, gia, sua_luc: new Date().toISOString() }))).then(xong)
-// id do màn sinh sẵn: gửi lại cùng một khoản (bấm đúp, mạng chập chờn) không thành hai khoản
-export const themGhi = g => supabase.from('tqd_ghi').upsert(g, { onConflict: 'id', ignoreDuplicates: true }).then(xong)
+// id do màn sinh sẵn: gửi lại cùng một khoản (bấm đúp, mạng chập chờn, sửa số rồi lưu lại) thì thay, không thành hai khoản
+export const themGhi = g => supabase.from('tqd_ghi').upsert(g, { onConflict: 'id' }).then(xong)
 export const xoaGhi = id => supabase.from('tqd_ghi').delete().eq('id', id).then(xong)
-export const luuDoiSoat = (moc, ghi) => supabase.rpc('tqd_doi_soat', { p_moc: moc, p_ghi: ghi }).then(xong)        // mốc + khoản: cùng được hoặc cùng không
+export const luuDoiSoat = (moc, ghi, idGhi) => supabase.rpc('tqd_doi_soat', { p_moc: moc, p_ghi: ghi, p_id_ghi: idGhi }).then(xong)        // mốc + khoản: cùng được hoặc cùng không
 export const nhanHang = (h, lab) => supabase.rpc('tqd_nhan_hang', { p_ma: h.ma, p_ing: !lab || lab === 'moi' ? null : lab }).then(xong)

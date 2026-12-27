@@ -70,7 +70,7 @@ export const taiSo = async () => ({ ...kho, coTien: true, daChonNgay: true, gia:
 export const laySo = async () => { await cho(1400); if (tinhHuong.loi) throw new Error('POS không trả lời, thử lại sau vài phút.'); const d = new Date(); kho.layLuc = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} hôm nay`; return taiSo() }
 export const luuGia = async v => { Object.assign(kho.gia, v) }
 export const luuCoDinh = async (thang, v) => { kho.coDinh = { ...kho.coDinh, [thang]: v } }
-export const luuDoiSoat = async (moc, ghi) => { kho.moc.push(moc); if (ghi) kho.ghi.push(ghi) }
+export const luuDoiSoat = async (moc, ghi) => { kho.moc = [...kho.moc.filter(m => m.id !== moc.id), moc]; if (ghi) kho.ghi.push(ghi) }
 export const themGhi = async g => { kho.ghi.push(g) }
 export const xoaGhi = async id => { kho.ghi = kho.ghi.filter(g => g.id !== id) }
 export const luuTuNgay = async n => { kho.tuNgay = n }

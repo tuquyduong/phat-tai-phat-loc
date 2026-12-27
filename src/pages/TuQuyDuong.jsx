@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useToast } from '../components/Toast'
 import { baoCao, dangGiu, hangCho, congNgay, soNgayThang, donViHien, khoTrongKy, dungTungNgay, coDinhCua, homNayVN, gioVN, LOAI, DUNG } from '../lib/tqd'
-import { soTien, soDu, doiSoat, mocGanNhat, mocCungNgay, gioGhi, khoan, huong, VIEC } from '../lib/tqdTien'
+import { soTien, soDu, doiSoat, vaoNgay, boLan, mocGanNhat, mocCungNgay, gioGhi, khoan, huong, VIEC } from '../lib/tqdTien'
 import * as nguon from '../lib/tqdNguon'
 
 const nhom = n => String(Math.abs(Math.round(n || 0))).replace(/\B(?=(\d{3})+$)/g, '.')
@@ -166,7 +166,7 @@ function GhiTien({ loai, moc, homNay, luu, lui }) {
 function DoiSoat({ loai, dl, homNay, dangLay, loi, luu, lui, thuLai }) {
   const K = CHU[loai]
   const [noi, setNoi] = useState(K.noi[0]), [o, setO] = useState(''), [viec, setViec] = useState(''), [bao, setBao] = useState(''), [ids] = useState(() => [maMoi(), maMoi()])
-  const d = soDu(dl.so, dl, noi, homNay), lech = d && o ? so0(o) - Math.round(d.so_du) : null
+  const d = soDu(dl.so, boLan(dl, ids), noi, homNay), lech = d && o ? so0(o) - Math.round(d.so_du) : null
   if (dangLay) return <><NutLui onClick={lui} /><p className="py-10 text-center text-sm text-gray-500">Đang lấy số mới nhất từ POS để so cho đúng…</p></>
   if (loi) return <><NutLui onClick={lui} /><p className="mt-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm px-3 py-2">Chưa lấy được số mới từ POS nên chưa đối soát được: so với số cũ sẽ lệch.</p><NutXanh onClick={thuLai}>Thử lại</NutXanh></>
   return <>
@@ -189,7 +189,7 @@ function DoiSoat({ loai, dl, homNay, dangLay, loi, luu, lui, thuLai }) {
       <div className="pt-2 [&_button]:bg-white"><Chip ds={VIEC[loai][lech < 0 ? 'di' : 'vao']} chon={viec} onChon={v => setViec(viec === v ? '' : v)} /></div>
     </div>}
     {bao && <p role="alert" className="mt-2 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-sm px-3 py-2.5">{bao}</p>}
-    <NutXanh disabled={!o} onClick={() => luu(noi, so0(o), viec, d ? d.khach : null, ids).then(b => setBao(b || ''))}>Lưu đối soát</NutXanh>
+    <NutXanh disabled={!o} onClick={() => luu(noi, so0(o), viec, [d?.so_du, vaoNgay(dl.so, noi, homNay)], ids).then(b => setBao(b || ''))}>Lưu đối soát</NutXanh>
   </>
 }
 
@@ -346,14 +346,14 @@ export default function TuQuyDuong({ onBack }) {
 
   const chung = { dl, nhieu, denGi: goi, homNay, homNayNe: den >= homNay, dangLay, loi, lay,
     luuGhi: g => luuTK(() => nguon.themGhi(g), 'Đã ghi.'), xoa: id => luuTK(() => nguon.xoaGhi(id), 'Đã xoá.'),
-    // Lấy số lại ngay lúc lưu: khách vừa trả thêm trong lúc đang đếm thì báo để xem lại, không lưu một số nửa cũ nửa mới. Trả true = xong, chữ = lời báo.
-    luuDS: async (noi, that, viec, khachThay, [idMoc, idGhi]) => {
+    // Lấy số lại ngay lúc lưu: khách vừa trả thêm, hay người kia vừa ghi một khoản, thì báo để xem lại, không lưu một số nửa cũ nửa mới. Trả true = xong, chữ = lời báo.
+    luuDS: async (noi, that, viec, thay, ids) => {
       const m = await lay(true)
       if (!m) return 'Chưa lấy được số mới nên chưa lưu. Thử lại.'
-      const cu = soDu(m.so, m, noi, homNay)
-      if (cu && Math.round(cu.khach) !== Math.round(khachThay ?? NaN)) return 'Khách vừa trả thêm trong lúc bạn đếm. Máy đã tính lại số ở trên, bạn xem còn đúng không rồi bấm Lưu lần nữa.'
-      const d = doiSoat(m.so, m, noi, homNay, that, new Date().toISOString(), viec), c = d.moc.chenh && Math.round(d.moc.chenh)
-      return luuTK(() => nguon.luuDoiSoat({ ...d.moc, id: idMoc }, d.ghi && { ...d.ghi, id: idGhi }), c == null ? 'Đã lưu.' : !c ? 'Đã lưu. Khớp.' : `Đã lưu. ${c < 0 ? 'Thiếu' : 'Thừa'} ${nhom(c)}đ`)
+      const tk = boLan(m, ids), nay = [soDu(m.so, tk, noi, homNay)?.so_du, vaoNgay(m.so, noi, homNay)]
+      if (nay.some((x, i) => Math.round(x ?? 0) !== Math.round(thay[i] ?? 0))) return 'Số vừa thay đổi trong lúc bạn đếm: khách mới trả thêm, hoặc có người vừa ghi một khoản. Máy đã tính lại, bạn xem số còn đúng không rồi bấm Lưu lần nữa.'
+      const d = doiSoat(m.so, tk, noi, homNay, that, new Date().toISOString(), viec), c = d.moc.chenh && Math.round(d.moc.chenh)
+      return luuTK(() => nguon.luuDoiSoat({ ...d.moc, id: ids[0] }, d.ghi && { ...d.ghi, id: ids[1] }, ids[1]), c == null ? 'Đã lưu.' : !c ? 'Đã lưu. Khớp.' : `Đã lưu. ${c < 0 ? 'Thiếu' : 'Thừa'} ${nhom(c)}đ`)
     } }
   const doiKhoang = (a, b) => { setKhoang([a, b]); setKieu('khoang'); setHeT(false) }
 
@@ -380,7 +380,7 @@ export default function TuQuyDuong({ onBack }) {
       <Dong ten={'Khách nạp ' + goi} phu="Tiền thật khách đưa, không tính tiền tặng" so={tien(R.khach.nap)} />
       <Dong ten={'Khách tiêu từ tiền đã nạp ' + goi} phu="Đã nằm trong doanh thu" so={tien(R.khach.tieu)} />
       <TieuDe>Quán đang giữ của khách</TieuDe>
-      <Dong ten="Còn trong tài khoản khách" so={tien(giu.trongVi)} />
+      <Dong ten="Còn trong tài khoản khách" phu={giu.tach ? null : 'Gồm cả thẻ quà chưa dùng'} so={tien(giu.trongVi)} />
       {giu.goiConLai > 0 && <Dong ten="Gói đã mua, chưa lấy hàng" so={tien(giu.goiConLai)} />}
       {giu.theQua > 0 && <Dong ten="Thẻ quà đã bán, chưa dùng" so={tien(giu.theQua)} />}
       <Dong ten="Đang giữ" dam so={tien(giu.tong)} />
@@ -393,7 +393,7 @@ export default function TuQuyDuong({ onBack }) {
     codinh: () => ['Chi phí cố định', <CoDinh key={thang} thang={+thang.slice(5)} ds={coDinhCua(dl.coDinh, thang)} luu={v => ghi(() => nguon.luuCoDinh(thang, v), 'Đã lưu.')} />],
     gia: () => ['Giá nhập · ' + nl(mo.id).ten, <GiaNhap key={mo.id} n={nl(mo.id)} lan={R.lan.get(mo.id) || []} bq={R.bq.get(mo.id)} giaChung={dl.gia['nl:' + mo.id]} luu={v => ghi(() => nguon.luuGia(v), 'Đã lưu giá.')} />],
     nhan: () => { const h = cho.find(x => x.ma === mo.id); return ['Nhập vào kho Lab', h && <NhanHang h={{ ...h, goi_y: dl.goiY?.[h.ma_nl] }} n={nl(h.ma_nl)} lab={dl.lab} nhan={(x, l) => ghi(() => nguon.nhanHang(x, l), 'Đã nhập vào Lab.')} />] },
-    chuatinh: () => ['Món chưa tính được', <><p className="text-sm text-gray-700 pt-3 pb-1 leading-relaxed">POS chưa có công thức, hoặc chưa có phiếu pha chế ghi số phần làm ra, nên tiền nguyên liệu của các món này đang tính là 0đ. Bổ sung ở POS rồi bấm Lấy số.</p>{R.chuaTinh.map(m => <Dong key={m.id} ten={m.ten} so="" />)}</>],
+    chuatinh: () => ['Món chưa tính được', <><p className="text-sm text-gray-700 pt-3 pb-1 leading-relaxed">POS chưa có công thức, hoặc chưa có phiếu pha chế ghi số phần làm ra, nên tiền nguyên liệu của các món này có thể đang thiếu. Bổ sung ở POS rồi bấm Lấy số.</p>{R.chuaTinh.map(m => <Dong key={m.id} ten={m.ten} so="" />)}</>],
     mon: () => ['Món đã bán ' + goi, R.mon.map(dongMon)],
     nl: () => ['Nguyên liệu ' + goi, <><ChonNgay tu={tu} den={den < homNay ? den : homNay} homNay={homNay} doi={doiKhoang} /><p className="text-xs text-gray-500 pt-2 leading-relaxed">Lượng thật ra khỏi kho, gồm cả phần nấu sẵn chưa bán hết. Vì vậy có thể khác tiền nguyên liệu ở mục Chi phí.</p>
       <BangNL ds={khoDung} nl={nl} mo={moNL} /><Dong ten="Cộng tiền đã dùng" dam so={tien(khoDung.reduce((a, x) => a + (x.tien || 0), 0))} /></>],

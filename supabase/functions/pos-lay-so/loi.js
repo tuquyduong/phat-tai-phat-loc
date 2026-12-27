@@ -17,22 +17,26 @@ export const themNgay = (n, k) => new Date(Date.parse(n + 'T00:00:00Z') + k * 86
 export const ngayVN = ms => new Date(ms + 7 * 36e5).toISOString().slice(0, 10)
 
 // Lần đầu: lấy hết. Sau đó: từ 34 ngày trước lần lấy gần nhất (nghỉ lâu không bấm cũng không hở ngày). Mỗi tháng một lần lấy lại mọi cửa:
-// cửa tiền từ ngày đầu, cửa bán hàng và kho trong 366 ngày. Riêng phiếu nhập lần nào cũng lấy từ ngày đầu (ít dòng): POS sửa phiếu cũ = huỷ phiếu đó,
+// cửa tiền từ ngày đầu ngay lần bấm đầu tháng; cửa bán hàng và kho trong 366 ngày thì chia đoạn nửa năm, mỗi lần bấm một đoạn (lanLay.cho nhớ còn đoạn nào),
+// vì Supabase cắt hàm chạy quá 150 giây. Riêng phiếu nhập lần nào cũng lấy từ ngày đầu (ít dòng): POS sửa phiếu cũ = huỷ phiếu đó,
 // tạo phiếu mới ghi ngày hôm nay, không lấy lại thì hàng bị đếm hai lần.
 export function keHoach(lanLay, homNay) {
   const dau = !lanLay?.ngay, gan = dau ? NGAY_DAU : themNgay(lanLay.ngay < homNay ? lanLay.ngay : homNay, -LUI)
   const hetThang = !dau && (lanLay.het || '').slice(0, 7) !== homNay.slice(0, 7)
-  const viec = [{ cua: '/nguyen-lieu', tu: null, den: null }, { cua: '/cong-thuc', tu: null, den: null }], namQua = themNgay(homNay, -365)
-  const tuNao = c => c === '/phieu-nhap' || dau || (hetThang && TIEN.includes(c)) ? NGAY_DAU : hetThang ? (namQua > NGAY_DAU ? namQua : NGAY_DAU) : gan
+  const viec = [{ cua: '/nguyen-lieu', tu: null, den: null }, { cua: '/cong-thuc', tu: null, den: null, giu: true }], namQua = themNgay(homNay, -365), dauNam = namQua > NGAY_DAU ? namQua : NGAY_DAU
+  const tuNao = c => c === '/phieu-nhap' || dau || (hetThang && TIEN.includes(c)) ? NGAY_DAU : gan
   const them = (cua, tu, khongBat) => { for (let t = tu; t <= homNay; t = themNgay(t, 366)) { const c = themNgay(t, 365); viec.push({ cua, tu: t, den: c < homNay ? c : homNay, ...(khongBat && { khongBat }) }) } }
   for (const c of THEO_NGAY) them(c, tuNao(c))
   for (const c of BAN_3) them(c, lanLay?.ban3 ? tuNao(c) : NGAY_DAU, true)
   viec.push({ cua: '/giu-khach', tu: null, den: null, khongBat: true, giuNgayCu: true })
-  return { viec, lanLay: { ngay: homNay, het: dau || hetThang ? homNay : lanLay.het } }
+  let cho = dau ? [] : hetThang ? [] : lanLay.cho || []
+  if (hetThang) for (let den = themNgay(gan, -1); den >= dauNam; den = themNgay(den, -183)) { const t = themNgay(den, -182); for (const c of ['/ban', '/tieu-hao', '/pha-che', ...(lanLay.ban3 ? ['/mon-bo'] : [])]) cho.push([c, t > dauNam ? t : dauNam, den]) }
+  if (cho.length) { const [cua, tu, den] = cho[0]; viec.push({ cua, tu, den, ...(cua === '/mon-bo' && { khongBat: true }) }); cho = cho.slice(1) }
+  return { viec, lanLay: { ngay: homNay, het: dau || hetThang ? homNay : lanLay.het, cho } }
 }
 
 const LOI = { 401: 'POS không nhận khoá. Vào POS tạo khoá mới rồi dán lại vào Supabase.', 429: 'POS đang bận, đợi một phút rồi bấm lại.', 503: 'POS đang mất kết nối kho dữ liệu, thử lại sau vài phút.' }
-export async function layCua({ cua, tu, den, khongBat, giuNgayCu }, { khoa, goi = fetch, nghi = ms => new Promise(r => setTimeout(r, ms)) }) {
+export async function layCua({ cua, tu, den, khongBat, giuNgayCu, giu }, { khoa, goi = fetch, nghi = ms => new Promise(r => setTimeout(r, ms)) }) {
   const dong = []
   for (let trang = 1, thu = 0; ;) {
     const q = new URLSearchParams({ ...(tu && { tu, den }), trang: String(trang) })
@@ -50,7 +54,7 @@ export async function layCua({ cua, tu, den, khongBat, giuNgayCu }, { khoa, goi 
     thu = 0
   }
   if (giuNgayCu) { const n = dong[0]?.ngay; if (dong.length !== 1 || !/^\d{4}-\d\d-\d\d$/.test(n)) throw new LoiLay(`Số POS gửi ở phần ${cua.slice(1)} không đúng khuôn.`); tu = den = n }   // chỉ thay dòng của hôm nay, giữ các ngày cũ
-  return { cua, tu, den, dong: [...new Map(dong.map(d => [d.ma, d])).values()] }   // có đơn mới giữa hai trang: một ma có thể lặp
+  return { cua, tu, den, ...(giu && { giu }), dong: [...new Map(dong.map(d => [d.ma, d])).values()] }   // có đơn mới giữa hai trang: một ma có thể lặp
 }
 
 export async function layHet(lanLay, homNay, mt) {

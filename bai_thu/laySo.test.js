@@ -27,13 +27,20 @@ describe('Lấy khoảng nào', () => {
     const l = { ngay: '2027-01-20', het: '2027-01-02', ban3: true }
     expect(keHoach(l, '2027-01-20').viec.filter(v => v.tu && v.cua !== '/phieu-nhap').every(v => v.tu === '2026-12-17')).toBe(true)
     expect(cua(keHoach(l, '2027-01-20'), '/phieu-nhap')[0].tu).toBe(NGAY_DAU)
-    expect(cua(keHoach(l, '2027-03-31'), '/ban').at(-1).den).toBe('2027-03-31'); expect(cua(keHoach({ ...l, het: '2027-03-01' }, '2027-03-31'), '/ban')[0].tu).toBe('2026-12-17')
+    expect(cua(keHoach(l, '2027-03-31'), '/ban').some(v => v.den === '2027-03-31')).toBe(true); expect(cua(keHoach({ ...l, het: '2027-03-01' }, '2027-03-31'), '/ban')[0].tu).toBe('2026-12-17')
   })
-  it('sang tháng mới: lấy lại mọi cửa (tiền từ đầu, bán và kho trong 366 ngày), chỉ một lần', () => {
-    const k = keHoach({ ngay: '2027-01-31', het: '2027-01-02', ban3: true }, '2027-02-01')
-    expect(['/doanh-thu', '/goi', '/vi', '/tien'].map(c => cua(k, c)[0].tu)).toEqual(Array(4).fill(NGAY_DAU)); expect(['/ban', '/tieu-hao', '/pha-che', '/mon-bo'].map(c => cua(k, c)[0].tu)).toEqual(Array(4).fill(NGAY_DAU))
-    expect(cua(keHoach({ ngay: '2028-05-31', het: '2028-05-01', ban3: true }, '2028-06-01'), '/ban')).toEqual([{ cua: '/ban', tu: '2027-06-02', den: '2028-06-01' }])
-    expect(cua(keHoach({ ...k.lanLay, ban3: true }, '2027-02-02'), '/vi')[0].tu).toBe('2026-12-29')
+  it('sang tháng mới: cửa tiền lấy lại từ đầu ngay; bán và kho lấy lại dần, mỗi lần bấm một đoạn, đủ cả năm, không hở, không sót cửa nào', () => {
+    let l = { ngay: '2028-05-31', het: '2028-05-01', ban3: true }, gan = null
+    const qua = {}
+    for (let lan = 0; lan < 30; lan++) {
+      const k = keHoach(l, '2028-06-01'); expect(k.viec.length).toBeLessThan(20)
+      for (const c of ['/doanh-thu', '/goi', '/vi', '/tien']) expect(cua(k, c)[0].tu).toBe(lan ? '2028-04-28' : NGAY_DAU)
+      gan ??= cua(k, '/ban')[0].tu
+      for (const v of k.viec.filter(v => ['/ban', '/tieu-hao', '/pha-che', '/mon-bo'].includes(v.cua) && v.den < gan)) (qua[v.cua] ||= []).push(v)
+      l = { ...k.lanLay, ban3: true }; if (!l.cho.length) break
+    }
+    expect(l.cho).toEqual([]); expect(Object.keys(qua).sort()).toEqual(['/ban', '/mon-bo', '/pha-che', '/tieu-hao'])
+    for (const ds of Object.values(qua)) { ds.sort((a, b) => a.tu.localeCompare(b.tu)); expect(ds[0].tu).toBe('2027-06-02'); expect(themNgay(ds.at(-1).den, 1)).toBe('2028-04-27'); ds.slice(1).forEach((v, i) => expect(v.tu).toBe(themNgay(ds[i].den, 1))) }
   })
   it('ngày tính theo giờ Việt Nam', () => expect([ngayVN(Date.UTC(2026, 11, 26, 16, 59)), ngayVN(Date.UTC(2026, 11, 26, 17, 0))]).toEqual(['2026-12-26', '2026-12-27']))
 })
@@ -64,7 +71,7 @@ describe('Đọc POS', () => {
   })
 })
 describe('POS đổi số cũ', () => {
-  const ap = (kho, r) => { for (const g of r.goi) { kho[g.cua] = (kho[g.cua] || []).filter(d => g.tu && !(d.ngay >= g.tu && d.ngay <= g.den)); kho[g.cua].push(...g.dong) } return r.lanLay }     // y như hàm tqd_thay
+  const ap = (kho, r) => { for (const g of r.goi) { kho[g.cua] = (kho[g.cua] || []).filter(d => g.giu || g.tu && !(d.ngay >= g.tu && d.ngay <= g.den)); kho[g.cua].push(...g.dong) } return r.lanLay }     // y như hàm tqd_thay
   it('sửa phiếu nhập cũ (huỷ phiếu cũ, phiếu mới ghi ngày sửa): không đếm hai lần, kể cả sau nhiều tháng', async () => {
     const kho = {}, lay = async (l, ngay, dong) => ap(kho, await layHet(l, ngay, { khoa: 'K', goi: posGia({ dong }).fetch, nghi })), ton = () => kho['/phieu-nhap'].reduce((a, p) => a + p.so_luong, 0)
     let l = await lay(null, '2026-12-05', { '/phieu-nhap': [{ ma: 'pn:1', ngay: '2026-12-01', ma_nl: 1, so_luong: 10000 }] }); expect(ton()).toBe(10000)
@@ -72,7 +79,7 @@ describe('POS đổi số cũ', () => {
   })
   it('huỷ đơn cũ: món đã bán mất theo, không chỉ doanh thu', async () => {
     const kho = {}, d = { '/ban': [{ ma: 'b', ngay: '2026-12-02', so_ly: 4 }] }
-    const l = ap(kho, await layHet(null, '2026-12-05', { khoa: 'K', goi: posGia({ dong: d }).fetch, nghi })); expect(kho['/ban']).toHaveLength(1)
+    let l = ap(kho, await layHet(null, '2026-12-05', { khoa: 'K', goi: posGia({ dong: d }).fetch, nghi })); expect(kho['/ban']).toHaveLength(1)
     ap(kho, await layHet(l, '2026-12-28', { khoa: 'K', goi: posGia().fetch, nghi })); expect(kho['/ban']).toHaveLength(0)
   })
   it('POS đổi tên một trường thì dừng và báo, không thành 0đ', async () => {

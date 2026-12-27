@@ -55,14 +55,18 @@ export function khoan(noi, chieu, viec) {
   return { ho: noi, chieu, sang: null, viec }
 }
 
+// Tiền khách đưa vào một nơi trong một ngày
+export const vaoNgay = (so, noi, ngay) => tong(so.tien.filter(d => cua(noi)(d) && d.ngay === ngay), d => d.rong)
+// Bỏ mốc và khoản của chính lần đang lưu (lưu rồi mà mất mạng, bấm lại): tính như chưa có
+export const boLan = (tk, [idMoc, idGhi]) => ({ ...tk, moc: tk.moc.filter(m => m.id !== idMoc), ghi: tk.ghi.filter(g => g.id !== idGhi) })
+
 // Một lần đối soát: số thật so với số máy tính. chenh null = lần đầu. `viec` có thì phần thiếu / thừa được ghi luôn thành một khoản (để nhớ tiền đi đâu),
 // khoản đó nằm TRƯỚC mốc nên không trừ hai lần.
 export function doiSoat(so, tk, noi, ngay, soThat, luc, viec = '') {
   const cu = soDu(so, tk, noi, ngay), chenh = cu ? soThat - cu.so_du : null
-  const daVao = tong(so.tien.filter(d => cua(noi)(d) && d.ngay === ngay), d => d.rong)
   return {
-    moc: { ho: noi, ngay, luc, so_du: soThat, da_vao: daVao, chenh },
-    ghi: viec && chenh ? { ...khoan(noi, chenh < 0 ? 'di' : 'vao', viec), ngay, luc: truocMot(luc), so: Math.abs(chenh), ghi_chu: 'Ghi lúc đối soát' } : null,
+    moc: { ho: noi, ngay, luc, so_du: soThat, da_vao: vaoNgay(so, noi, ngay), chenh },
+    ghi: chenh && VIEC[noi === 0 ? 'tm' : 'tk'][chenh < 0 ? 'di' : 'vao'].includes(viec) ? { ...khoan(noi, chenh < 0 ? 'di' : 'vao', viec), ngay, luc: truocMot(luc), so: Math.abs(chenh), ghi_chu: 'Ghi lúc đối soát' } : null,
   }
 }
 

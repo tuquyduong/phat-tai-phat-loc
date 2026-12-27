@@ -81,9 +81,15 @@ describe('Đối soát tiền mặt trên màn thật', () => {
   it('khách trả thêm trong lúc đang đếm: chưa lưu, tính lại; bấm lại mới lưu, đúng số mới. Bấm đúp chỉ lưu một lần', async () => {
     await mo(); await bam(nut('Đối soát')); await cho(() => hop.textContent.includes('Máy tính phải có'))
     expect(hop.textContent).toContain('1.500đ'); await go('Tiền mặt đếm được', '1550'); banThem = 50
-    await bam(nut('Lưu đối soát')); await cho(() => hop.textContent.includes('Khách vừa trả thêm')); expect(luu()).toHaveLength(0); expect(hop.textContent).toContain('1.550đ')
+    await bam(nut('Lưu đối soát')); await cho(() => hop.textContent.includes('Số vừa thay đổi')); expect(luu()).toHaveLength(0); expect(hop.textContent).toContain('1.550đ')
     gia.cham = 30; const b = nut('Lưu đối soát'); await bam(b, b); await cho(() => luu().length > 0); await cho(() => !hop.textContent.includes('Lưu đối soát'))
     expect(luu()).toHaveLength(1); expect(luu()[0].du_lieu.p_moc).toMatchObject({ ho: 0, so_du: 1550, da_vao: 550, chenh: 0 }); expect(luu()[0].du_lieu.p_moc.id).toMatch(/^[0-9a-f-]{36}$/)
+  }, 30000)
+  it('đối soát LẦN ĐẦU mà khách trả thêm trong lúc đếm: cũng phải báo', async () => {
+    await mo(); const cu = gia.rpc.tqd_doc; gia.rpc.tqd_doc = () => ({ ...cu(), moc: [] })
+    await bam(nut('Đối soát')); await cho(() => hop.textContent.includes('Lần đầu')); await go('Tiền mặt đếm được', '500'); banThem = 50
+    await bam(nut('Lưu đối soát')); await cho(() => hop.textContent.includes('Số vừa thay đổi')); expect(luu()).toHaveLength(0)
+    await bam(nut('Lưu đối soát')); await cho(() => luu().length > 0); expect(luu()[0].du_lieu.p_moc).toMatchObject({ so_du: 500, da_vao: 550, chenh: null })
   }, 30000)
   it('máy chủ trả lại số cũ: không cho đối soát', async () => {
     await mo(); const cu = luc; gia.ham['pos-lay-so'] = () => ({ ok: true, luc: new Date(Date.parse(cu) + 5000).toISOString() })

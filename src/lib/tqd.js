@@ -158,14 +158,13 @@ export function congNgay(iso, n) {
 // Tiền khách trả trước mà quán đang giữ, tính tới hết ngày `den`. Có số POS chụp (/giu-khach) thì lấy lần chụp MỚI NHẤT, đúng từng đồng với Sổ sách POS,
 // rồi trừ lùi phần thay đổi của các ngày sau `den` (không dùng dòng chụp của ngày cũ: nó là số lúc bấm, không phải cuối ngày). Chưa có số chụp thì cộng từ ngày đầu.
 export function dangGiu(so, den) {
-  const xep = [...so.giuKhach].sort((a, b) => a.ngay.localeCompare(b.ngay)), g = xep.at(-1)
-  const phan = (chup, vi, dt, go) => {
-    const doi = d => g ? (d.ngay > den && d.ngay <= g.ngay ? -1 : d.ngay > g.ngay && d.ngay <= den ? 1 : 0) : d.ngay <= den ? 1 : 0
-    return chup + tong(vi, v => doi(v) * (v.vao_that - v.ra_that)) + tong(dt, d => doi(d) * d.tien_goi) - tong(go, x => doi(x) * x.gia_tri)
-  }
-  const trongVi = phan(g?.tien_nap || 0, so.vi, [], []), goiConLai = phan(g?.goi_chua_lay || 0, [], so.doanhThu, so.goi)
-  const theQua = (xep.filter(x => x.ngay <= den).at(-1) || g)?.gift_chua_nhap || 0
-  return { trongVi, theQua, goiConLai, tong: trongVi + theQua + goiConLai }
+  const g = [...so.giuKhach].sort((a, b) => a.ngay.localeCompare(b.ngay)).at(-1)
+  const doi = d => g ? (d.ngay > den && d.ngay <= g.ngay ? -1 : d.ngay > g.ngay && d.ngay <= den ? 1 : 0) : d.ngay <= den ? 1 : 0
+  // Ví và thẻ quà đi chung: tiền bán thẻ nằm trong vao_that từ ngày bán. Chỉ ngày của lần chụp mới tách được hai phần, ngày khác thì gộp vào trongVi.
+  const tach = !!g && den >= g.ngay, theQua = tach ? g.gift_chua_nhap : 0
+  const trongVi = (g ? g.tien_nap + g.gift_chua_nhap : 0) - theQua + tong(so.vi, v => doi(v) * (v.vao_that - v.ra_that))
+  const goiConLai = (g?.goi_chua_lay || 0) + tong(so.doanhThu, d => doi(d) * d.tien_goi) - tong(so.goi, x => doi(x) * x.gia_tri)
+  return { trongVi, theQua, goiConLai, tach, tong: trongVi + theQua + goiConLai }
 }
 
 // Hàng quán xuất sang Chi Mai so với phần đã nhập vào Lab. daNhan = { [ma]: lượng đã nhập (đơn vị lưu) }. con > 0: chờ nhập; con < 0: quán giảm hoặc huỷ phiếu

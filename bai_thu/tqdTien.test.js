@@ -57,6 +57,9 @@ describe('Đối soát', () => {
     expect(doiSoat(so, { moc, ghi: [] }, 1, '2026-12-11', 5930, L('2026-12-11', '08:00'), 'Khác')).toMatchObject({ moc: { chenh: 0 }, ghi: null })
     expect(doiSoat(so, { moc: [], ghi: [] }, 2, '2026-12-11', 9, L('2026-12-11', '08:00'), 'Khác')).toMatchObject({ moc: { chenh: null }, ghi: null })
   })
+  it('việc đã chọn không hợp chiều (chọn lúc thiếu, sau đó thành thừa): không ghi bừa', () => {
+    expect(doiSoat(so, { moc, ghi: [] }, 0, '2026-12-11', 1500, L('2026-12-11', '08:00'), 'Nhập hàng')).toMatchObject({ moc: { chenh: 200 }, ghi: null })
+  })
   it('hai lần một ngày: lấy lần sau', () => {
     const a = doiSoat(so, { moc, ghi: [] }, 1, '2026-12-11', 4000, L('2026-12-11', '08:00')), b = doiSoat(so, { moc: [...moc, a.moc], ghi: [] }, 1, '2026-12-11', 3500, L('2026-12-11', '09:00'))
     expect([b.moc.chenh, soDu(so, { moc: [b.moc, a.moc, ...moc], ghi: [] }, 1, '2026-12-11').so_du]).toEqual([-500, 3500])
