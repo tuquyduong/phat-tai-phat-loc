@@ -220,7 +220,10 @@ export default function Home({ onNavigate, activeModules, email }) {
     { id: 'expenses', icon: '💰', label: 'Thu Chi',   value: 'Mở →', sub: 'Quản lý thu chi', color: '#10B981', bg: 'bg-emerald-50', border: 'border-emerald-200' },
     { id: 'lab',      icon: '🧪', label: 'Lab Hub',   value: 'Mở →', sub: 'Công thức & Nguyên liệu', color: '#3B82F6', bg: 'bg-blue-50', border: 'border-blue-200' },
   ]
-  const visibleModules = modules.filter(m => activeModules.includes(m.id))
+  const visibleModules = [
+    ...modules.filter(m => activeModules.includes(m.id)),
+    { id: 'tqd', icon: '🍵', label: 'Tứ Quý Đường · Báo cáo', value: 'Mở →', sub: 'Doanh thu, chi phí, tiền khách nạp', color: '#B91C1C', bg: 'bg-red-50', border: 'border-red-200' },
+  ]
 
   // ============================================
   // ĐỔI MẬT KHẨU

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { datLai, phienCua, gia } from './supabase_gia'
+import { homNayVN, congNgay } from '../src/lib/tqd'
 
 let goc, hop, loi
 // Chờ tới khi điều kiện đúng (tối đa 20 giây), quá thì báo đang thấy gì trên màn
@@ -42,13 +43,71 @@ describe('Tài khoản Linh / Mai', () => {
   })
 })
 
+describe('Tứ Quý Đường · Báo cáo (đọc qua Supabase, không phải bản demo)', () => {
+  const rong = () => ({ dong: {}, cai_dat: {}, gia: {}, moc: [], ghi: [], nhan: {}, noi: {} })
+  const mo = async d => {
+    datLai(phienCua('mai', 'full')); gia.rpc.tqd_doc = d
+    await moApp()
+    const the = () => [...hop.querySelectorAll('button')].find(b => b.textContent.includes('Tứ Quý Đường · Báo cáo'))
+    await cho(the); await act(async () => { the().click() })
+  }
+  it('chưa lấy số lần nào: nhắc bấm Lấy số, không hiện số 0', async () => {
+    await mo(rong()); await cho(() => hop.textContent.includes('Chưa có số nào'))
+    expect(hop.textContent).not.toContain('Còn lại sau chi phí'); expect(loi).toEqual([])
+  })
+  it('POS chưa gửi phần tiền: có báo cáo, ô tiền mặt / tài khoản nói đang chờ, không hiện số sai; mở màn không ghi gì', async () => {
+    const n = new Date().toLocaleDateString('sv-SE')
+    await mo({ ...rong(), cai_dat: { lan_lay: { luc: new Date().toISOString(), ngay: n } }, dong: { '/doanh-thu': [{ ma: 'dt', ngay: n, ho: 1, so_don: 1, don_huy: 0, doanh_thu: 45000, tien_goi: 0, hoan: 0, phi_giao_that: 0, phi_huy_giao: 0, tien_mat: 45000 }],
+      '/tieu-hao': [{ ma: 'th', ngay: n, ho: 1, ma_nl: 99, loai: 'ban', luong: 6 }] } })
+    await cho(() => hop.textContent.includes('Còn lại sau chi phí'))
+    expect(hop.textContent).toContain('45.000đ'); expect(hop.textContent).toContain('khi POS gửi thêm số'); expect(hop.textContent).toContain('Nguyên liệu số 99 chưa có giá')
+    expect(gia.ghi.filter(g => g.viec)).toEqual([]); expect(loi).toEqual([])
+  })
+})
+
+describe('Đối soát tiền mặt trên màn thật', () => {
+  const n = homNayVN(), nut = chu => [...hop.querySelectorAll('button')].filter(b => b.textContent.includes(chu)).at(-1), bam = async (...ds) => act(async () => { ds.forEach(b => b.click()) })
+  const go = async (nhan, v) => act(async () => { const o = hop.querySelector(`[aria-label="${nhan}"]`); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(o, v); o.dispatchEvent(new Event('input', { bubbles: true })) })
+  let banThem, luc
+  const mo = async () => {
+    banThem = 0; luc = new Date().toISOString()
+    datLai(phienCua('linh', 'full'))
+    gia.rpc.tqd_doc = () => ({ cai_dat: { lan_lay: { luc, ngay: n, ban3: true } }, gia: {}, ghi: [], nhan: {}, noi: {}, moc: [{ id: 'm', ho: 0, ngay: congNgay(n, -1), luc: congNgay(n, -1) + 'T14:00:00+00:00', so_du: 1000, da_vao: 0, chenh: null }],
+      dong: { '/tien': [{ ma: 't', ngay: n, ho: 1, cach: 'tien_mat', ban: 500 + banThem, thu_no: 0, nap: 0, tra_ra: 0, rong: 500 + banThem }] } })
+    gia.ham['pos-lay-so'] = () => { luc = new Date().toISOString(); return { ok: true, luc } }
+    await moApp(); await cho(() => nut('Tứ Quý Đường · Báo cáo')); await bam(nut('Tứ Quý Đường · Báo cáo')); await cho(() => nut('Tiền mặt')); await bam(nut('Tiền mặt')); await cho(() => nut('Đối soát'))
+  }
+  const luu = () => gia.ghi.filter(g => g.rpc === 'tqd_doi_soat')
+  it('khách trả thêm trong lúc đang đếm: chưa lưu, tính lại; bấm lại mới lưu, đúng số mới. Bấm đúp chỉ lưu một lần', async () => {
+    await mo(); await bam(nut('Đối soát')); await cho(() => hop.textContent.includes('Máy tính phải có'))
+    expect(hop.textContent).toContain('1.500đ'); await go('Tiền mặt đếm được', '1550'); banThem = 50
+    await bam(nut('Lưu đối soát')); await cho(() => hop.textContent.includes('Số vừa thay đổi')); expect(luu()).toHaveLength(0); expect(hop.textContent).toContain('1.550đ')
+    gia.cham = 30; const b = nut('Lưu đối soát'); await bam(b, b); await cho(() => luu().length > 0); await cho(() => !hop.textContent.includes('Lưu đối soát'))
+    expect(luu()).toHaveLength(1); expect(luu()[0].du_lieu.p_moc).toMatchObject({ ho: 0, so_du: 1550, da_vao: 550, chenh: 0 }); expect(luu()[0].du_lieu.p_moc.id).toMatch(/^[0-9a-f-]{36}$/)
+  }, 30000)
+  it('đối soát LẦN ĐẦU mà khách trả thêm trong lúc đếm: cũng phải báo', async () => {
+    await mo(); const cu = gia.rpc.tqd_doc; gia.rpc.tqd_doc = () => ({ ...cu(), moc: [] })
+    await bam(nut('Đối soát')); await cho(() => hop.textContent.includes('Lần đầu')); await go('Tiền mặt đếm được', '500'); banThem = 50
+    await bam(nut('Lưu đối soát')); await cho(() => hop.textContent.includes('Số vừa thay đổi')); expect(luu()).toHaveLength(0)
+    await bam(nut('Lưu đối soát')); await cho(() => luu().length > 0); expect(luu()[0].du_lieu.p_moc).toMatchObject({ so_du: 500, da_vao: 550, chenh: null })
+  }, 30000)
+  it('máy chủ trả lại số cũ: không cho đối soát', async () => {
+    await mo(); const cu = luc; gia.ham['pos-lay-so'] = () => ({ ok: true, luc: new Date(Date.parse(cu) + 5000).toISOString() })
+    await bam(nut('Đối soát')); await cho(() => hop.textContent.includes('chưa đối soát được')); expect(nut('Lưu đối soát')).toBeUndefined()
+  }, 30000)
+  it('bấm đúp Lưu khoản lấy ra: một khoản', async () => {
+    await mo(); await bam(nut('Ghi tiền lấy ra')); await go('Số tiền', '500'); gia.cham = 30; const b = nut('Lưu'); await bam(b, b); await cho(() => !hop.textContent.includes('Cho việc gì'))
+    expect(gia.ghi.filter(g => g.bang === 'tqd_ghi')).toHaveLength(1)
+  }, 30000)
+})
+
 describe('Tài khoản con (Choo, Moon)', () => {
   it('chỉ có tab Việc, không thấy Thu Chi, Lab, Trang sức', async () => {
     datLai(phienCua('choo', 'viec'))
     await moApp()
     await cho(() => !/Đang mở|Đang kết nối/.test(hop.textContent) && hop.textContent.length > 20)
     expect(tab('Thu Chi')).toBeUndefined()
-    expect(hop.textContent).not.toMatch(/Trang sức|Thu Chi|Lab Hub|Sao lưu/)
+    expect(hop.textContent).not.toMatch(/Trang sức|Thu Chi|Lab Hub|Sao lưu|Tứ Quý Đường/)
     expect(loi).toEqual([])
   }, 30000)
 })
