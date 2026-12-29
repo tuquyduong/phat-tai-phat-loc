@@ -4,9 +4,11 @@ const bam = async (tim, lan = 200) => { for (let i = 0; i < lan; i++) { const b 
 const nut = chu => () => [...document.querySelectorAll('button')].find(b => b.textContent.includes(chu))
 export function MemoGiu({ children }) {
   useEffect(() => { (async () => {
-    const dich = location.hash.slice(1)
-    if (dich === 'home') return
-    await bam(nut('Tứ Quý Đường · Báo cáo'))
+    const dich = location.hash.slice(1).replace(/^[ABC]-?/, '')
+    if (!dich || dich === 'home') return
+    const tab = { chitieu: 'expenses', lab: 'lab', trangsuc: 'jewelry', viec: 'viec' }[dich]
+    if (tab) return bam(() => document.querySelector(`.nut-tab[data-k=${tab}]`))
+    await bam(() => document.querySelector('.o-khu[data-k=tqd]'))
     if (dich === 'thang') await bam(nut('Theo tháng'))
     if (dich === 'chi') await bam(nut('Chi phí'))
     if (dich === 'tm') await bam(nut('Tiền mặt'))

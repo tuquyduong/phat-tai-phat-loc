@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { onFresh } from '../lib/offline'
 import {
   RefreshCw, ChevronLeft, ChevronRight, Trash2,
-  ArrowUpCircle, ArrowDownCircle, Settings, Plus, X, Edit2, ArrowLeftRight, CreditCard,
+  Settings, Plus, Minus, X, Edit2, ArrowLeftRight, CreditCard,
   Search
 } from 'lucide-react'
 import { useToast } from '../components/Toast'
@@ -273,10 +273,10 @@ export default function Expenses() {
   const srcLabel = (m, accId) => m === 'cash' ? 'TM' : (accName(accId) || 'CK')
 
   return (
-    <div className="pb-4">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+    <div className="pb-20">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">💰 Thu Chi</h2>
+          <h2 className="text-lg font-bold text-gray-800">Thu Chi</h2>
           <div className="flex items-center gap-1">
             <button onClick={() => setShowHealth(true)} aria-label="Sức khoẻ sổ" className="p-2 text-gray-400 hover:text-gray-600 rounded-lg text-base">🩺</button>
             <button onClick={() => setShowInitBal(true)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg text-base">💰</button>
@@ -295,10 +295,10 @@ export default function Expenses() {
         </div>
 
         {/* Balance bar */}
-        <div className="bg-gradient-to-r from-gray-700 to-gray-800 rounded-xl p-3 mb-3 text-white">
+        <div className="the-tien rounded-xl p-4 mb-3 text-white">
           {/* Tiền đang có = tiền mặt + chuyển khoản (chưa trừ nợ thẻ) */}
           <div className="flex items-end justify-between gap-3 mb-2">
-            <div className="min-w-0"><p className="text-[11px] text-gray-300">💰 {isCurMonth ? 'Tiền đang có' : 'Tiền có cuối tháng'} · TM + CK</p>
+            <div className="min-w-0"><p className="text-[11px] text-gray-300">{isCurMonth ? 'Tiền đang có' : 'Tiền có cuối tháng'} · TM + CK</p>
               <p className={`text-2xl font-bold leading-tight ${closeBal.cash + closeBal.transfer >= 0 ? 'text-white' : 'text-red-300'}`}>{moneyFull(closeBal.cash + closeBal.transfer)}</p></div>
             <div className="text-right flex-shrink-0"><p className="text-[11px] text-gray-400">Trừ nợ thẻ còn</p>
               <p className={`text-sm font-bold ${closeBal.total>=0?'text-green-300':'text-red-300'}`}>{moneyFull(closeBal.total)}</p></div>
@@ -306,15 +306,15 @@ export default function Expenses() {
           <p className="text-[11px] text-gray-400 mb-2">Ròng đầu tháng {moneyFull(openBal.total)} → cuối tháng {moneyFull(closeBal.total)}</p>
           <div className="flex gap-1.5">
             <button onClick={() => setRecon({ kind: 'cash' })} aria-label="Đối soát tiền mặt" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <p className="text-[9px] text-gray-400">💵 TM ⚖️</p>
+              <p className="text-[11px] text-gray-300">Tiền mặt</p>
               <p className={`text-xs font-bold ${closeBal.cash>=0?'text-amber-300':'text-red-300'}`}>{formatMoney(closeBal.cash)}</p>
             </button>
             <button onClick={() => setShowAccounts(true)} aria-label="Tài khoản ngân hàng" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <p className="text-[9px] text-gray-400">{accounts.length ? `🏦 CK · ${accounts.length} TK ›` : '🏦 CK ›'}</p>
+              <p className="text-[11px] text-gray-300">{accounts.length ? `${accounts.length} tài khoản` : 'Tài khoản'}</p>
               <p className={`text-xs font-bold ${closeBal.transfer>=0?'text-blue-300':'text-red-300'}`}>{formatMoney(closeBal.transfer)}</p>
             </button>
             <button onClick={() => setShowCards(true)} aria-label="Thẻ tín dụng" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <p className="text-[9px] text-gray-400">💳 Nợ TD ›</p>
+              <p className="text-[11px] text-gray-300">Nợ thẻ</p>
               <p className={`text-xs font-bold ${closeBal.credit<=0?'text-green-300':'text-red-300'}`}>{closeBal.credit>0?'-':''}{formatMoney(Math.abs(closeBal.credit))}</p>
             </button>
           </div>
@@ -322,17 +322,17 @@ export default function Expenses() {
 
         {/* Thu/Chi/Cân đối */}
         <div className="grid grid-cols-3 gap-2 mb-3">
-          <div className="bg-green-50 border border-green-200 rounded-xl p-2.5 text-center">
-            <p className="text-[10px] text-green-600 font-medium">Thu</p>
-            <p className="text-sm font-bold text-green-700 mt-0.5">{formatMoney(summary.totalIncome)}</p>
+          <div className="bg-green-50 border border-green-200 rounded-xl px-1 py-2.5 text-center">
+            <p className="text-xs text-green-600 font-medium">Thu</p>
+            <p className="text-[13.5px] tracking-tight tabular-nums font-bold text-green-700 mt-0.5">{formatMoney(summary.totalIncome)}</p>
           </div>
-          <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-center">
-            <p className="text-[10px] text-red-600 font-medium">Chi</p>
-            <p className="text-sm font-bold text-red-700 mt-0.5">{formatMoney(summary.totalExpense)}</p>
+          <div className="bg-red-50 border border-red-200 rounded-xl px-1 py-2.5 text-center">
+            <p className="text-xs text-red-600 font-medium">Chi</p>
+            <p className="text-[13.5px] tracking-tight tabular-nums font-bold text-red-700 mt-0.5">{formatMoney(summary.totalExpense)}</p>
           </div>
-          <div className={`border rounded-xl p-2.5 text-center ${summary.balance>=0?'bg-blue-50 border-blue-200':'bg-amber-50 border-amber-200'}`}>
-            <p className={`text-[10px] font-medium ${summary.balance>=0?'text-blue-600':'text-amber-600'}`}>Tháng này</p>
-            <p className={`text-sm font-bold mt-0.5 ${summary.balance>=0?'text-blue-700':'text-amber-700'}`}>{summary.balance>=0?'+':''}{formatMoney(summary.balance)}</p>
+          <div className={`border rounded-xl px-1 py-2.5 text-center ${summary.balance>=0?'bg-blue-50 border-blue-200':'bg-amber-50 border-amber-200'}`}>
+            <p className={`text-xs font-medium ${summary.balance>=0?'text-blue-600':'text-amber-600'}`}>Tháng này</p>
+            <p className={`text-[13.5px] tracking-tight tabular-nums font-bold mt-0.5 ${summary.balance>=0?'text-blue-700':'text-amber-700'}`}>{summary.balance>=0?'+':''}{formatMoney(summary.balance)}</p>
           </div>
         </div>
 
@@ -465,13 +465,13 @@ export default function Expenses() {
         )}
       </div>
 
-      {/* FABs */}
-      <div className="fixed right-4 flex flex-col gap-2 z-40" style={{bottom:'calc(4.5rem + env(safe-area-inset-bottom, 0px))'}}>
-        <button onClick={() => setShowTransfer(true)} className="w-11 h-11 bg-indigo-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><ArrowLeftRight size={18}/></button>
-        <button onClick={() => setShowPayCredit(true)} className="w-11 h-11 bg-purple-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><CreditCard size={18}/></button>
-        <button onClick={() => handleAddTx('income')} className="w-12 h-12 bg-green-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><ArrowDownCircle size={24}/></button>
-        <button onClick={() => handleAddTx('expense')} className="w-12 h-12 bg-red-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><ArrowUpCircle size={24}/></button>
-      </div>
+      {/* Bốn việc hay làm, có chữ, luôn ở trên thanh dưới */}
+      <div className="thanh-viec-boc"><div className="thanh-viec">
+        <button onClick={() => handleAddTx('expense')} className="vc vc-chi"><Minus size={18}/>Chi</button>
+        <button onClick={() => handleAddTx('income')} className="vc vc-thu"><Plus size={18}/>Thu</button>
+        <button onClick={() => setShowTransfer(true)} className="vc"><ArrowLeftRight size={17}/>Chuyển</button>
+        <button onClick={() => setShowPayCredit(true)} className="vc"><CreditCard size={17}/>Trả thẻ</button>
+      </div></div>
 
       <PickMuc note={mucPick} list={mucList} onClose={() => setMucPick(null)} onSave={l => { saveMucList(l, 'Đã gán mục'); setMucPick(null) }}/>
       <TransactionForm isOpen={showAdd} onClose={() => setShowAdd(false)} onSave={handleSaveTx} cards={cards} reconLast={reconLast} accounts={accounts} mucList={mucList}

@@ -69,6 +69,9 @@ export default function AppShell() {
     return () => { alive = false; sub.subscription.unsubscribe(); window.removeEventListener('online', load) }
   }, [])
 
+  // Màu của từng khu (phương án C) đổi theo màn đang mở
+  useEffect(() => { document.documentElement.dataset.khu = activeModule }, [activeModule])
+
   // Load module config
   useEffect(() => {
     if (!isAuthenticated) return
@@ -87,7 +90,7 @@ export default function AppShell() {
   const account = { who: session.user?.app_metadata?.who, role: session.user?.app_metadata?.role || 'full' }
   if (account.role === 'viec') return (
     <ToastProvider>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="min-h-screen nen-app">
         <Suspense fallback={<div className="text-center text-gray-400 py-20">Đang mở Việc…</div>}>
           <Viec account={account} go={viecGo} onGoDone={() => setViecGo(null)} />
         </Suspense>
@@ -128,7 +131,7 @@ export default function AppShell() {
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pb-16">
+      <div className="min-h-screen nen-app pb-16">
         <Suspense fallback={<div className="text-center text-gray-400 py-20 text-sm">Đang mở…</div>}>
           {renderModule()}
         </Suspense>

@@ -162,7 +162,7 @@ export default function Jewelry({ openTarget = null, onTargetDone } = {}) {
       style={{ paddingBottom: 'calc(4rem + env(safe-area-inset-bottom,0px))' }}>
 
       {/* Topbar */}
-      <div className="sticky top-0 z-30 bg-white border-b border-gray-200">
+      <div className="dau-man sticky top-0 z-30 bg-white border-b border-gray-200">
         <div className="flex items-center gap-3 px-4 py-3">
           {detail ? (
             <button onClick={closeDetail} aria-label="Quay lại" className="p-1 -ml-1 text-purple-600">

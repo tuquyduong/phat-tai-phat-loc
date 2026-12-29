@@ -404,7 +404,7 @@ export default function TuQuyDuong({ onBack }) {
 
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto pl-1 pr-3 py-2 flex items-center gap-1">
           <button onClick={onBack} aria-label="Về Home" className="w-10 h-11 flex items-center justify-center text-gray-500"><ChevronLeft size={24} /></button>
           <div className="flex-1 min-w-0">
@@ -429,7 +429,7 @@ export default function TuQuyDuong({ onBack }) {
 
         {loi && <div role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-800 rounded-xl px-3 py-2.5 text-sm"><b>Chưa lấy được số mới.</b> {loi}{dl?.layLuc && ` Số đang hiện vẫn là số lúc ${dl.layLuc}.`}</div>}
         {dl && !dl.layLuc ? <p className="text-center text-gray-500 py-16 text-sm">Chưa có số nào. Bấm <b>Lấy số</b> ở góc trên.</p> : !R ? !loi && <p className="text-center text-gray-400 py-16 text-sm">Đang mở báo cáo…</p> : <>
-          <The className="!py-3">
+          <The className="the-chinh !py-3">
             <p className="text-xs text-gray-500">Còn lại sau chi phí</p>
             <p className={`text-[32px] leading-tight font-extrabold tracking-tight tabular-nums ${R.conLai < 0 ? 'text-red-600' : 'text-green-700'}`}>{tien(R.conLai)}</p>
             <div className="mt-1.5">
@@ -439,7 +439,7 @@ export default function TuQuyDuong({ onBack }) {
           </The>
 
           {!dl.coTien ? <p className="text-xs text-gray-500 px-1 pb-3">Tiền mặt và tiền trong tài khoản sẽ hiện ở đây khi POS gửi thêm số.</p> : <div className="grid grid-cols-2 gap-3 mb-3">
-            {[['tm', '💵 Tiền mặt', TM, 'phải có trong két'], ['tk', '🏦 Tài khoản', TK, 'hai tài khoản']].map(([k, t, x, phu]) => [k, t, x.tongDu, x.rong, x.tongDu != null ? phu : dl.moc.some(m => x.noi.some(h => h.ho === m.ho)) && den < homNay ? 'lúc đó chưa đối soát' : 'bấm để đối soát lần đầu']).map(([k, t, co, vao, phu]) => (
+            {[['tm', 'Tiền mặt', TM, 'phải có trong két'], ['tk', 'Tài khoản', TK, 'hai tài khoản']].map(([k, t, x, phu]) => [k, t, x.tongDu, x.rong, x.tongDu != null ? phu : dl.moc.some(m => x.noi.some(h => h.ho === m.ho)) && den < homNay ? 'lúc đó chưa đối soát' : 'bấm để đối soát lần đầu']).map(([k, t, co, vao, phu]) => (
               <button key={k} onClick={() => setMo({ loai: k })} className="text-left bg-white border border-gray-100 shadow-sm rounded-xl px-3.5 py-3 active:bg-gray-50">
                 <span className="block text-xs text-gray-600 font-semibold">{t}</span>
                 <b className="block text-[17px] leading-snug text-gray-800 tabular-nums">{co == null ? 'chưa có' : tien(co)}</b>

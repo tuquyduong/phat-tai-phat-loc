@@ -3,7 +3,10 @@
 // Thêm: Đổi mật khẩu + Backup/Restore
 // ============================================
 import { useState, useEffect } from 'react'
-import { Lock, Download, Upload, Database, Eye, EyeOff, LogOut } from 'lucide-react'
+import { Lock, Download, Upload, Database, Eye, EyeOff, LogOut, ChevronRight } from 'lucide-react'
+import Bieu from '../components/shared/Bieu'
+import { getLocalDateString } from '../lib/helpers'
+import { lunarOf } from '../lib/lunar'
 import {
   supabase,
   loadUsage, readUsageCache, fmtBytes, USAGE_LIMITS,
@@ -182,6 +185,7 @@ export default function Home({ onNavigate, activeModules, email }) {
   const toast = useToast()
 
   // Password states
+  const [moSaoLuu, setMoSaoLuu] = useState(false)
   const [showSecurity, setShowSecurity] = useState(false)
   const [showUsage,  setShowUsage]  = useState(false)
   const [usage,      setUsage]      = useState(null)
@@ -216,14 +220,16 @@ export default function Home({ onNavigate, activeModules, email }) {
 
   // Module cards (giữ nguyên)
   const modules = [
-    { id: 'jewelry',  icon: '💎', label: 'Trang sức', value: 'Mở →', sub: 'Kho, bán hàng, nhập hàng', color: '#8B5CF6', bg: 'bg-purple-50', border: 'border-purple-200' },
-    { id: 'expenses', icon: '💰', label: 'Thu Chi',   value: 'Mở →', sub: 'Quản lý thu chi', color: '#10B981', bg: 'bg-emerald-50', border: 'border-emerald-200' },
-    { id: 'lab',      icon: '🧪', label: 'Lab Hub',   value: 'Mở →', sub: 'Công thức & Nguyên liệu', color: '#3B82F6', bg: 'bg-blue-50', border: 'border-blue-200' },
+    { id: 'jewelry',  label: 'Trang sức', sub: 'Kho, bán, nhập hàng' },
+    { id: 'expenses', label: 'Thu Chi',   sub: 'Tiền vào, tiền ra, thẻ' },
+    { id: 'lab',      label: 'Lab Hub',   sub: 'Công thức và kho' },
   ]
   const visibleModules = [
     ...modules.filter(m => activeModules.includes(m.id)),
-    { id: 'tqd', icon: '🍵', label: 'Tứ Quý Đường · Báo cáo', value: 'Mở →', sub: 'Doanh thu, chi phí, tiền khách nạp', color: '#B91C1C', bg: 'bg-red-50', border: 'border-red-200' },
+    { id: 'tqd', label: 'Tứ Quý Đường', sub: 'Báo cáo của quán' },
   ]
+  const nay = new Date(), am = lunarOf(getLocalDateString(nay))
+  const ngayChu = `${['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][nay.getDay()]}, ${nay.getDate()}/${nay.getMonth() + 1}`
 
   // ============================================
   // ĐỔI MẬT KHẨU
@@ -473,44 +479,38 @@ export default function Home({ onNavigate, activeModules, email }) {
   // ============================================
   return (
     <div className="pb-4">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 pt-4 pb-6"
-        style={{ borderRadius: '0 0 1.5rem 1.5rem' }}>
-        <div className="max-w-2xl mx-auto">
-          <div>
-            <h1 className="text-lg font-bold">Chi Mai</h1>
-            <p className="text-green-200 text-xs">Phát Tài Phát Lộc</p>
-          </div>
+      {/* Đầu màn */}
+      <div className="home-dau"><div className="home-hinh" aria-hidden="true" />
+        <div className="relative max-w-2xl mx-auto px-5">
+          <p className="home-ngay">{ngayChu}<span><i>&nbsp;· &nbsp;</i>{am.day} tháng {am.month} âm</span></p>
+          <h1 className="home-ten">Chi Mai</h1>
+          <p className="home-cau">Phát Tài Phát Lộc</p>
         </div>
       </div>
 
-      {/* Module cards */}
-      <div className="max-w-2xl mx-auto px-4 -mt-3">
-        <div className="grid grid-cols-2 gap-3">
-          {visibleModules.map(m => (
-            <button key={m.id} onClick={() => onNavigate(m.id)}
-              className={`${m.bg} ${m.border} border rounded-xl p-4 text-left transition-all hover:scale-[1.02] hover:shadow-md active:scale-[0.98]`}>
-              <div className="text-2xl mb-1">{m.icon}</div>
-              <div className="text-xs font-bold" style={{ color: m.color }}>{m.label}</div>
-              <div className="text-base font-bold text-gray-800 mt-0.5">{m.value}</div>
-              <div className="text-xs text-gray-500 mt-0.5">{m.sub}</div>
-            </button>
-          ))}
-        </div>
+      {/* Các khu */}
+      <div className="home-khu max-w-2xl mx-auto px-4">
+        {visibleModules.map(m => (
+          <button key={m.id} onClick={() => onNavigate(m.id)} className="o-khu" data-k={m.id}>
+            <span className="o-bieu"><Bieu k={m.id} size={26} /></span>
+            <span className="o-chu"><b>{m.label}</b><small>{m.sub}</small></span>
+            <ChevronRight size={18} className="o-mui" />
+          </button>
+        ))}
       </div>
 
       {/* ============================================ */}
       {/* HỆ THỐNG: Bảo mật + Backup */}
       {/* ============================================ */}
-      <div className="max-w-2xl mx-auto px-4 mt-4 space-y-3">
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Hệ thống</p>
+      <div className="home-he max-w-2xl mx-auto px-4 mt-6 space-y-3">
+        <p className="tieu-de">Hệ thống</p>
 
         {/* Dung lượng đã dùng */}
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           <div className="px-4 pt-3.5 pb-3 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <Database size={16} className="text-sky-600" />
+              <div className="w-9 h-9 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <Database size={16} className="text-purple-600" />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-medium text-gray-800">Dung lượng đã dùng</p>
@@ -520,7 +520,7 @@ export default function Home({ onNavigate, activeModules, email }) {
               </div>
               {usage && (
                 <button onClick={() => fetchUsage(true)} disabled={usageLoad}
-                  className="text-[11px] text-sky-600 font-medium px-2 py-1 active:scale-95">
+                  className="text-[11px] text-purple-600 font-medium px-2 py-1 active:scale-95">
                   {usageLoad ? '...' : 'Tính lại'}
                 </button>
               )}
@@ -644,38 +644,39 @@ export default function Home({ onNavigate, activeModules, email }) {
 
         {/* Backup */}
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <div className="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-              <Database size={16} className="text-blue-600" />
+          <button onClick={() => setMoSaoLuu(!moSaoLuu)} className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-gray-50">
+            <div className="w-9 h-9 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <Download size={16} className="text-purple-600" />
             </div>
-            <div className="flex-1">
+            <div className="flex-1 text-left">
               <p className="text-sm font-medium text-gray-800">Sao lưu dữ liệu</p>
-              <p className="text-xs text-gray-400">Tải toàn bộ dữ liệu về máy</p>
+              <p className="text-xs text-gray-500">Tải về máy, phục hồi khi cần</p>
             </div>
-          </div>
-          <div className="px-4 pb-4 space-y-2">
+            <ChevronIcon open={moSaoLuu} />
+          </button>
+          {moSaoLuu && <div className="px-4 pb-4 space-y-2 border-t border-gray-100 pt-3">
             <button onClick={handleBackup} disabled={backupLoading}
-              className="w-full py-3 bg-blue-500 text-white font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 transition-transform">
+              className="w-full py-3 bg-purple-500 text-white font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 transition-transform">
               <Download size={16} />
               {backupLoading ? 'Đang tải...' : 'Tải backup (.json)'}
             </button>
             <button onClick={handleImageBackup} disabled={!!imgProgress}
-              className="w-full py-3 bg-blue-50 text-blue-700 font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-98 transition-transform">
+              className="w-full py-3 bg-purple-50 text-purple-700 font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-98 transition-transform">
               📷 {imgProgress ? (imgProgress.total ? `Đang tải ảnh ${imgProgress.done}/${imgProgress.total}…` : 'Đang đọc danh sách ảnh…') : 'Tải ảnh sao lưu (.zip)'}
             </button>
-            <p className="text-[10px] text-gray-400 text-center">File .json giữ dữ liệu · file .zip giữ ảnh sản phẩm — nên tải cả hai</p>
+            <p className="text-xs text-gray-500 text-center">File .json giữ dữ liệu · file .zip giữ ảnh sản phẩm — nên tải cả hai</p>
             <button onClick={handleRestore} disabled={backupLoading}
-              className="w-full py-3 border-2 border-orange-300 text-orange-600 font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 transition-transform">
+              className="w-full py-3 border border-orange-300 text-orange-700 font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 transition-transform">
               <Upload size={16} />
               Phục hồi từ file backup
             </button>
-            <p className="text-[10px] text-gray-400 text-center">⚠️ Phục hồi sẽ ghi đè toàn bộ dữ liệu hiện tại</p>
+            <p className="text-xs text-gray-500 text-center">⚠️ Phục hồi sẽ ghi đè toàn bộ dữ liệu hiện tại</p>
             <button onClick={handleImageRestore} disabled={!!imgRestore}
-              className="w-full py-3 border-2 border-blue-200 text-blue-700 font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-98 transition-transform">
+              className="w-full py-3 border border-gray-200 text-gray-700 font-medium rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-98 transition-transform">
               📷 {imgRestore ? (imgRestore.total ? `Đang tải ảnh lên ${imgRestore.done}/${imgRestore.total}…` : 'Đang đọc file ảnh…') : 'Khôi phục ảnh từ file .zip'}
             </button>
-            <p className="text-[10px] text-gray-400 text-center">Chỉ thêm ảnh còn thiếu — ảnh đang có giữ nguyên</p>
-          </div>
+            <p className="text-xs text-gray-500 text-center">Chỉ thêm ảnh còn thiếu — ảnh đang có giữ nguyên</p>
+          </div>}
         </div>
       </div>
 

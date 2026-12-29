@@ -445,10 +445,9 @@ export default function Viec({ onNavigate, account, go, onGoDone }) {
   const runD = running && data.daily.find(d => d.id === running.daily_id)
 
   const header = (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-      <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center gap-2">
-        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${AVA[who]}`}>{INI[who]}</span>
-        <h2 className="text-lg font-bold text-gray-800 flex-1 truncate">📅 {PEOPLE[who]}</h2>
+    <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30">
+      <div className="max-w-2xl mx-auto pl-4 pr-2 py-2.5 flex items-center gap-1">
+        <h2 className="text-lg font-bold text-gray-800 flex-1 truncate">{PEOPLE[who]}</h2>
         <button onClick={() => { setMonth(today.slice(0, 7)); setSel(today) }}
           className="text-sm px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 font-medium active:scale-95">Hôm nay</button>
         <button onClick={() => { setSearchOpen(true); listNotes().then(setNoteList).catch(() => {}) }} className="w-10 h-10 rounded-full text-lg bg-purple-50 active:bg-purple-100" aria-label="Tìm kiếm">🔍</button>
@@ -1560,7 +1559,7 @@ function ProjectsPage({ who, projects, tasks, today, onOpen, onSave, onBack }) {
 
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">Kế hoạch</h2>
         <button onClick={() => setAdding(true)} className="w-11 h-11 text-2xl text-purple-600" aria-label="Thêm kế hoạch">+</button></div></header>
@@ -1612,7 +1611,7 @@ function ProjectDetail({ who, project: p, tasks, today, daily = [], logs = [], o
   const removeSub = name => onRemoveGroup(p, name, tasks.some(t => t.project_id === p.id && (t.group_name || 'Chung') === name))   // việc giữ lại, về "Chung"
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800 truncate">{p.emoji} {p.name}</h2>
         <button onClick={() => setEditP(!editP)} className="w-11 h-11 text-lg" aria-label="Sửa kế hoạch">✏️</button></div></header>
@@ -1756,7 +1755,7 @@ function StatsPage({ daily, logs, today, now, onBack }) {
   const R = 75, HOLE = 46
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">Thống kê Daily</h2><span className="w-11"/></div></header>
       <div className="max-w-2xl mx-auto px-3 pt-3">
@@ -1861,7 +1860,7 @@ function SettingsPage({ who, kid, cfg, onCfg, daily, onEditDaily, onSwitch, onBa
   }
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">Cài đặt Việc</h2><span className="w-11"/></div></header>
       <div className="max-w-2xl mx-auto px-3 pt-3 flex flex-col gap-3">
@@ -1963,7 +1962,7 @@ function DailyForm({ initial, who, projects = [], onSave, onBack, onStart, onMan
   }
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">{initial ? 'Sửa Daily' : 'Thêm Daily'}</h2><span className="w-11"/></div></header>
       <div className="max-w-2xl mx-auto px-3 pt-3">

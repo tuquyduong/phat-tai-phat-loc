@@ -103,7 +103,7 @@ export default function Invest() {
   return (
     <div className="pb-4">
       {/* HEADER */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <h2 className="text-lg font-bold text-gray-800">📈 Đầu tư</h2>
           <button onClick={loadData} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg">

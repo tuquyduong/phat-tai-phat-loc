@@ -117,7 +117,7 @@ function MucDetail({ m, list, rows, months, cur, setCur, onBack, onEdit, onEditT
   const L = rows.filter(r => r.date.startsWith(months[cur]) && inMuc(m, r.note))
   return (
     <div className="fixed inset-0 z-50 bg-gray-50 overflow-y-auto pb-24">
-      <div className="bg-white border-b sticky top-0 z-10 px-2 py-2 flex items-center gap-1">
+      <div className="dau-man bg-white border-b sticky top-0 z-10 px-2 py-2 flex items-center gap-1">
         <button onClick={onBack} className="p-2 text-purple-600" aria-label="Quay lại"><ChevronLeft size={24}/></button>
         <h2 className="flex-1 text-lg font-bold truncate">{m.e} {m.n}</h2>
         <button onClick={onEdit} className="p-2.5 rounded-full bg-gray-100" aria-label="Sửa mục"><Pencil size={16}/></button>

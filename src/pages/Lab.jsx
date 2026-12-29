@@ -77,20 +77,19 @@ export default function Lab({ openTarget = null, onTargetDone } = {}) {
 
   return (
     <div className="pb-4">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">🧪 Lab Hub</h2>
+          <h2 className="text-lg font-bold text-gray-800">Lab Hub</h2>
           <div className="flex items-center gap-1">
 <button onClick={() => setShowCategoryMgr(true)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg" title="Cài đặt danh mục"><Settings size={18}/></button>
             <button onClick={loadData} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg"><RefreshCw size={18} className={loading?'animate-spin':''}/></button>
           </div>
         </div>
-        <div className="max-w-2xl mx-auto px-4 flex gap-1 pb-2">
+        <div className="hang-tab max-w-2xl mx-auto px-4 flex gap-1.5 pb-2.5">
           {tabs.map(t => (
             <button key={t.id} onClick={() => { setActiveTab(t.id); setSearch('') }}
-              className={`relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium flex-1 justify-center ${activeTab===t.id?'bg-purple-500 text-white shadow-md':'bg-gray-100 text-gray-600'}`}>
-              {t.icon} {t.label}
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeTab===t.id?'bg-white/20':'bg-gray-200'}`}>{t.count}</span>
+              className={`relative flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg text-xs font-medium flex-1 justify-center whitespace-nowrap ${activeTab===t.id?'bg-purple-500 text-white shadow-md':'bg-gray-100 text-gray-600'}`}>
+              <span className="flex items-center gap-1">{t.icon}<b className="font-semibold tabular-nums">{t.count}</b></span>{t.label}
               {t.alert>0 && <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">{t.alert}</span>}
             </button>
           ))}
