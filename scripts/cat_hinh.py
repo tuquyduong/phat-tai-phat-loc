@@ -3,20 +3,39 @@ import glob,sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage as N
 V,O=sys.argv[1:3]; os.makedirs(O,exist_ok=True)
-g=lambda k:Image.open(glob.glob(f'{V}/*{k}*')[0]).convert('RGB')
-TO=[('oxg9e5', 'ket xu chuong goi so dich kinh can gia hu vong day_chuyen may_in mai sao den'),
-('z5yiif', 'tui_tien xe_day tui_do hoa_don len xuong cot li_xi vay ao giay tui_xach son kem qua hoa'),
-('mpp40b', 'lau com hop_com sushi salad rau ha_cao banh_mi ga_quay tom trung banh_ngot banh_quy sinh_nhat dua_hau com_chao'),
-('gyorju', 'ca_phe tra tra_sua cu_nuoc bia vang sua giot tao cam co_4_la thao_duoc sen chau_cay la da'),
-('y0a5fm', 'taxi xe_may xe_dap buyt tau_hoa may_bay tau_thuy xe_tai xang do_xe duong ban_do va_li khach_san ve mo_to'),
-('d36rmh', 'bien nui dia_cau chua cong benh_vien cua_hang nha_may mat_troi trang mua cau_vong lua lap_lanh nha_vuon cao_oc'),
-('eajziw', 'ong_nghe tiem bang_dan rang kinh_mat ta nhiet_ke chap_tay trang_hat nen am_duong chay tim hai_tim yoga kinh_ram'),
-('dqn24l', 'sach_mo but mu_tn laptop dien_thoai man_hinh dt_ban thu_muc hop_ho_so bang_kep phong_bi kinh_hv dung_cu banh_rang hop_do kep_giay'),
-('rg28c1', 'sofa giuong choi do_giat xa_phong o_cam voi_sen tivi wifi co_le bua binh_cc chia_khoa o_khoa ghim ghe'),
-('p6p4e2', 'nhac phim game bong cau_long ve_tranh may_anh micro phao_giay bong_bay no dong_ho cho meo ca ga'),
-('sts9fn', 'em_be be_trai be_gai ga_con nam nu ong ba me_con bo_con gia_dinh me_be hai_nguoi canh_bao duoc loi_nhan'),
-('66ogs3', 'keo dong_ho_cat huy_chuong hc_bac hc_dong thung_rac tai_ve tai_len doi co mat may_quay mat_chuoc bat_tay den_long set'),
-('muqxhn', 'chuoi xoai ca_chua so_co_la quan tat mu ba_lo dh_tay gau bon_cau cua_so dau_chan can_cau dau_may leu')]
+def deu_mau(im):
+    # mỗi tờ vẽ lệch màu một chút → kéo đỏ và vàng về cùng một chuẩn
+    L=np.asarray(im.convert('LAB')).astype(float); hsv=np.asarray(im.convert('HSV')).astype(float); h=hsv[...,0]*360/255; sa=hsv[...,1]/255
+    d=np.where(h>180,h-360,h); wv=np.clip((d-14)/16,0,1)*(d<58)*np.clip((sa-.12)/.2,0,1); wr=(1-np.clip((d-14)/16,0,1))*(d>-40)*np.clip((sa-.25)/.3,0,1)
+    kho=lambda rgb:np.asarray(Image.new('RGB',(1,1),rgb).convert('LAB')).astype(float)[0,0]
+    for w,ch in ((wr,(206,24,46)),(wv,(241,198,108))):
+        m=w>.95
+        if m.sum()<500: continue
+        # LAB của Pillow là số có dấu ở a, b
+        X=L.copy(); X[...,1:]=(X[...,1:]+128)%256; k=kho(ch); k[1:]=(k[1:]+128)%256
+        X+=w[...,None]*(k-np.median(X[m],axis=0))*[.8,1,1]; X=np.clip(X,0,255); X[...,1:]=(X[...,1:]+128)%256; L=X
+    return Image.fromarray(np.round(L).astype('uint8'),'LAB').convert('RGB')
+def doi_do_vang(im):   # hoán đỏ và vàng cho vài hình (cơm, sữa, xoài phải sáng màu)
+    L=np.asarray(im.convert('LAB')).astype(float); hsv=np.asarray(im.convert('HSV')).astype(float); h=hsv[...,0]*360/255; sa=hsv[...,1]/255; d=np.where(h>180,h-360,h)
+    t=np.clip((d-14)/16,0,1); ke=np.clip((sa-.12)/.25,0,1)*(d<62)*(d>-40); L[...,1:]=(L[...,1:]+128)%256
+    K=lambda c:(lambda k:np.array([k[0],(k[1]+128)%256,(k[2]+128)%256]))(np.asarray(Image.new('RGB',(1,1),c).convert('LAB')).astype(float)[0,0]); r,v=K((206,24,46)),K((241,198,108))
+    L+=ke[...,None]*((1-t)[...,None]*(v-r)+t[...,None]*(r-v)); L=np.clip(L,0,255); L[...,1:]=(L[...,1:]+128)%256
+    b=np.asarray(Image.fromarray(np.round(L).astype('uint8'),'LAB').convert('RGB')).copy(); a=np.asarray(im); n=a.min(2)>236; b[n]=a[n]; return Image.fromarray(b)
+def g(k):
+    im=Image.open(glob.glob(f'{V}/*{k}*')[0]).convert('RGB'); t=deu_mau(im); a=np.asarray(im); b=np.asarray(t).copy(); n=a.min(2)>236; b[n]=a[n]; return Image.fromarray(b)
+TO=[('z4d4mn', 'ket xu chuong goi so dich kinh can gia hu vong day_chuyen may_in mai sao den'),
+('kyyhle', 'tui_tien xe_day tui_do hoa_don len xuong cot li_xi vay ao giay tui_xach son kem qua hoa'),
+('y8uvej', 'lau com hop_com sushi salad rau ha_cao banh_mi ga_quay tom trung banh_ngot banh_quy sinh_nhat dua_hau com_chao'),
+('nv63qv', 'ca_phe tra tra_sua cu_nuoc bia vang sua giot tao cam co_4_la thao_duoc sen chau_cay la da'),
+('i3vige', 'taxi xe_may xe_dap buyt tau_hoa may_bay tau_thuy xe_tai xang do_xe duong ban_do va_li khach_san ve mo_to'),
+('gqqiyq', 'bien nui dia_cau chua cong benh_vien cua_hang nha_may mat_troi trang mua cau_vong lua lap_lanh nha_vuon cao_oc'),
+('4ryi1c', 'ong_nghe tiem bang_dan rang kinh_mat ta nhiet_ke chap_tay trang_hat nen am_duong chay tim hai_tim yoga kinh_ram'),
+('bf1lwu', 'sach_mo but mu_tn laptop dien_thoai man_hinh dt_ban thu_muc hop_ho_so bang_kep phong_bi kinh_hv dung_cu banh_rang hop_do kep_giay'),
+('n6si0x', 'sofa giuong choi do_giat xa_phong o_cam voi_sen tivi wifi co_le bua binh_cc chia_khoa o_khoa ghim ghe'),
+('p6n9dp', 'nhac phim game bong cau_long ve_tranh may_anh micro phao_giay bong_bay no dong_ho cho meo ca ga'),
+('8s659j', 'em_be be_trai be_gai ga_con nam nu ong ba me_con bo_con gia_dinh me_be hai_nguoi canh_bao duoc loi_nhan'),
+('zv8jt6', 'keo dong_ho_cat huy_chuong hc_bac hc_dong thung_rac tai_ve tai_len doi co mat may_quay mat_chuoc bat_tay den_long set'),
+('7phxj8', 'chuoi xoai ca_chua so_co_la quan tat mu ba_lo dh_tay gau bon_cau cua_so dau_chan can_cau dau_may leu')]
 def cat(im,box,ten,ra=192):
     a=np.asarray(im.crop(box)).astype(float); mn=a.min(2); w=mn>244
     lab,n=N.label(w); vien=set(lab[0])|set(lab[-1])|set(lab[:,0])|set(lab[:,-1]); bg=np.isin(lab,list(vien-{0}))
@@ -34,9 +53,9 @@ for k,ds in TO:
     im=g(k)
     for i,t in enumerate(ds.split()):
         if t=='-': continue
-        c,r=i%4,i//4; cat(im,(c*227+2,r*227+2,min((c+1)*227+2,905),min((r+1)*227-2,906)),t,160)
+        c,r=i%4,i//4; cat(doi_do_vang(im) if t in ('com','sua','xoai') else im,(c*227+2,r*227+2,min((c+1)*227+2,905),min((r+1)*227-2,906)),t,160)
 # Tờ chính chụp to gấp rưỡi (hai lượt cuộn), dùng cho hình lớn
-LON='home expenses lab jewelry viec tqd tien bank the mi - o_to sach thuoc kim_cuong cap'.split(); A,B=g('cqzqlc'),g('cgskcx')
+LON='home expenses lab jewelry viec tqd tien bank the mi - o_to sach thuoc kim_cuong cap'.split(); A,B=g('hdna2q'),g('pr3qan')
 for i,t in enumerate(LON):
     if t=='-': continue
     c,r=i%4,i//4; im,q=(A,r) if r<3 else (B,r-1); L=302.75; box=(int(c*L)+3,int(q*L)+3,int((c+1)*L)-1,min(int((q+1)*L)-1,906)); cat(im,box,t,200)

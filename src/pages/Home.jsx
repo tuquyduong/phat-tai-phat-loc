@@ -496,7 +496,7 @@ export default function Home({ onNavigate, activeModules, email }) {
     <div className="pb-4">
       {/* Đầu màn */}
       <div className="hd"><div className="hd-trong max-w-2xl mx-auto">
-        <p className="hd-ngay">{ngayChu}<br />{am.day} tháng {am.month} âm lịch</p>
+        <p className="hd-ngay">{ngayChu} · {am.day} tháng {am.month} âm lịch</p>
         <h1 className="hd-ten">Chi Mai</h1>
         {tien && <button className="hd-tien" onClick={() => onNavigate('expenses')}>
           <span className="hd-nhan">Tiền đang có</span>
