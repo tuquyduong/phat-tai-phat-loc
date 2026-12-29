@@ -340,11 +340,11 @@ export default function Expenses() {
         {/* Tabs */}
         <div className="flex gap-2 mb-3">
           <button onClick={() => { setActiveView('list'); setFilterCategory(null); setFilterMethod(null) }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${activeView==='list'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Giao dịch</button>
+            className={`flex-auto px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='list'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Giao dịch</button>
           <button onClick={() => setActiveView('summary')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${activeView==='summary'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Tổng hợp</button>
+            className={`flex-auto px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='summary'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Tổng hợp</button>
           <button onClick={() => { setActiveView('muc'); setMucOpen(null) }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='muc'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>🏷 Theo mục</button>
+            className={`flex-auto px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='muc'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>🏷 Theo mục</button>
         </div>
 
         {/* Filters */}
