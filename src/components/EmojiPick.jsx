@@ -26,7 +26,7 @@ export default function EmojiPick({ value, onChange }) {
       <div className="grid grid-cols-8 gap-1 mt-2">
         {EMOJI_GROUPS[g][1].map(e => (
           <button key={e} type="button" onClick={() => onChange(e)} aria-label={'Chọn ' + e}
-            className={`aspect-square rounded-xl text-[22px] flex items-center justify-center ${value === e ? 'bg-purple-100 ring-2 ring-purple-500' : 'bg-gray-50 active:bg-gray-200'}`}><Bieu e={e} size={36}/></button>))}
+            className={`aspect-square rounded-xl text-[22px] flex items-center justify-center ${value === e ? 'bg-purple-100 ring-2 ring-purple-500' : 'bg-gray-50 active:bg-gray-200'}`}><Bieu e={e} size={28}/></button>))}
       </div>
     </div>)
 }

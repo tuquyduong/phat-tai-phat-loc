@@ -169,7 +169,7 @@ export default function Jewelry({ openTarget = null, onTargetDone } = {}) {
             <button onClick={closeDetail} aria-label="Quay lại" className="p-1 -ml-1 text-purple-600">
               <ChevronLeft size={22}/>
             </button>
-          ) : <Bieu k="jewelry" size={34}/>}
+          ) : <Bieu k="jewelry" size={25}/>}
           <h1 className="flex-1 text-base font-semibold text-gray-800">
             {detail ? `${detail.code}${detail.name ? ' · ' + detail.name : ''}` : 'Trang sức'}
           </h1>

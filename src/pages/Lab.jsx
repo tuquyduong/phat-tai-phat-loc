@@ -80,7 +80,7 @@ export default function Lab({ openTarget = null, onTargetDone } = {}) {
     <div className="pb-4">
       <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800"><Bieu k="lab" size={34}/>Lab Hub</h2>
+          <h2 className="text-lg font-bold text-gray-800"><Bieu k="lab" size={25}/>Lab Hub</h2>
           <div className="flex items-center gap-1">
 <button onClick={() => setShowCategoryMgr(true)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg" title="Cài đặt danh mục"><Settings size={18}/></button>
             <button onClick={loadData} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg"><RefreshCw size={18} className={loading?'animate-spin':''}/></button>
@@ -453,7 +453,7 @@ function FormulasTab({ formulas, notes = [], ingredients, labCategories, search,
 
       {totalFiltered===0 ? (
         <div className="bg-white rounded-xl p-8 text-center">
-          <Bieu k="lab" size={84} className="mx-auto mb-2"/>
+          <Bieu k="lab" size={60} className="mx-auto mb-2"/>
           <p className="text-gray-500 text-sm">{search?'Không tìm thấy':'Chưa có công thức nào'}</p>
           <button onClick={() => { setEditingFormula(null); setShowForm(true) }} className="mt-3 text-purple-600 font-medium text-sm">+ Tạo công thức đầu tiên</button>
         </div>
@@ -1315,7 +1315,7 @@ function BatchesTab({ batches, formulas, ingredients, search, setSearch, onRefre
       )}
       {view === 'list' && (filtered.length===0 ? (
         <div className="bg-white rounded-xl p-8 text-center">
-          <Bieu k="lab" size={84} className="mx-auto mb-2"/>
+          <Bieu k="lab" size={60} className="mx-auto mb-2"/>
           <p className="text-gray-500 text-sm">
             {search ? 'Không tìm thấy' : batches.length > 0 ? 'Không có lô nào trong khoảng thời gian này' : 'Chưa có lô nào'}
           </p>

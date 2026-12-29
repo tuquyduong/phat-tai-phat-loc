@@ -442,7 +442,7 @@ export default function TuQuyDuong({ onBack }) {
           {!dl.coTien ? <p className="text-xs text-gray-500 px-1 pb-3">Tiền mặt và tiền trong tài khoản sẽ hiện ở đây khi POS gửi thêm số.</p> : <div className="grid grid-cols-2 gap-3 mb-3">
             {[['tm', 'Tiền mặt', TM, 'phải có trong két'], ['tk', 'Tài khoản', TK, 'hai tài khoản']].map(([k, t, x, phu]) => [k, t, x.tongDu, x.rong, x.tongDu != null ? phu : dl.moc.some(m => x.noi.some(h => h.ho === m.ho)) && den < homNay ? 'lúc đó chưa đối soát' : 'bấm để đối soát lần đầu']).map(([k, t, co, vao, phu]) => (
               <button key={k} onClick={() => setMo({ loai: k })} className="text-left bg-white border border-gray-100 shadow-sm rounded-xl px-3.5 py-3 active:bg-gray-50">
-                <Bieu k={k === 'tm' ? 'ket' : 'bank'} size={38} className="mb-1.5"/><span className="block text-xs text-gray-600 font-semibold">{t}</span>
+                <Bieu k={k === 'tm' ? 'ket' : 'bank'} size={28} className="mb-1.5"/><span className="block text-xs text-gray-600 font-semibold">{t}</span>
                 <b className="block text-[17px] leading-snug text-gray-800 tabular-nums">{co == null ? 'chưa có' : tien(co)}</b>
                 <span className="block text-[11.5px] text-gray-500 leading-snug">{phu}</span>
                 <span className="block text-xs text-green-700 font-semibold mt-1 tabular-nums">{vao < 0 ? '−' : '+'} {nhom(vao)}đ {tu === den ? (tu === homNay ? 'hôm nay' : 'trong ngày') : kieu === 'thang' ? 'cả tháng' : 'trong kỳ'}</span>
@@ -472,7 +472,7 @@ export default function TuQuyDuong({ onBack }) {
           {canXem.length > 0 && <><TieuDe>Cần bạn xem</TieuDe><The>
             {canXem.map(x => (
               <button key={x.k} onClick={() => setMo(x.mo)} className="w-full flex items-center gap-3 py-2.5 border-t border-gray-100 first:border-t-0 text-left active:bg-gray-50">
-                <Bieu e={x.bt} size={38} className="flex-none"/>
+                <Bieu e={x.bt} size={28} className="flex-none"/>
                 <span className="flex-1 min-w-0 text-sm font-semibold text-gray-800">{x.ten}<span className="block text-xs text-gray-500 font-normal">{x.phu}</span></span>
                 <ChevronRight size={16} className="text-gray-300 flex-none" />
               </button>

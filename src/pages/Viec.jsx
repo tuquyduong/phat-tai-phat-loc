@@ -448,7 +448,7 @@ export default function Viec({ onNavigate, account, go, onGoDone }) {
   const header = (
     <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30">
       <div className="max-w-2xl mx-auto pl-3 pr-1.5 py-2.5 flex items-center gap-1">
-        <h2 className="text-lg font-bold text-gray-800 flex-1 truncate"><Bieu k="viec" size={28}/>{PEOPLE[who]}</h2>
+        <h2 className="text-lg font-bold text-gray-800 flex-1 truncate"><Bieu k="viec" size={22}/>{PEOPLE[who]}</h2>
         <button onClick={() => { setMonth(today.slice(0, 7)); setSel(today) }}
           className="nut-hn text-xs px-2.5 py-2 rounded-full whitespace-nowrap bg-purple-50 text-purple-700 font-medium active:scale-95">Hôm nay</button>
         <button onClick={() => { setSearchOpen(true); listNotes().then(setNoteList).catch(() => {}) }} className="w-9 h-10 rounded-full text-lg bg-purple-50 active:bg-purple-100" aria-label="Tìm kiếm">🔍</button>
@@ -513,13 +513,13 @@ export default function Viec({ onNavigate, account, go, onGoDone }) {
 
         <div className="flex gap-1.5 mt-3 mb-2 bg-gray-200/70 rounded-2xl p-1">
           <button onClick={() => setTab('up')} className={`flex-1 py-2.5 rounded-xl text-sm whitespace-nowrap flex items-center justify-center gap-1.5 ${tab === 'up' ? 'bg-white font-semibold text-gray-800 shadow-sm' : 'text-gray-500'}`}>
-            <Bieu k="chuong" size={24}/>Sắp tới {upN > 0 && <em className={`not-italic text-xs px-2 rounded-full ${U.late.length ? 'bg-red-600 text-white font-semibold' : 'bg-purple-100 text-purple-700'}`}>{upN}</em>}
+            <Bieu k="chuong" size={18}/>Sắp tới {upN > 0 && <em className={`not-italic text-xs px-2 rounded-full ${U.late.length ? 'bg-red-600 text-white font-semibold' : 'bg-purple-100 text-purple-700'}`}>{upN}</em>}
           </button>
           <button onClick={() => setTab('daily')} className={`flex-1 py-2.5 rounded-xl text-sm whitespace-nowrap flex items-center justify-center gap-1.5 ${tab === 'daily' ? 'bg-white font-semibold text-gray-800 shadow-sm' : 'text-gray-500'}`}>
-            <Bieu k="dich" size={24}/>Daily <em className="not-italic text-xs px-2 rounded-full bg-emerald-100 text-emerald-700">{avg}%</em>
+            <Bieu k="dich" size={18}/>Daily <em className="not-italic text-xs px-2 rounded-full bg-emerald-100 text-emerald-700">{avg}%</em>
           </button>
           <button onClick={() => setTab('ord')} className={`flex-1 py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5 whitespace-nowrap ${tab === 'ord' ? 'bg-white font-semibold text-gray-800 shadow-sm' : 'text-gray-500'}`}>
-            <Bieu k="goi" size={24}/>Hàng đặt {pendingOrders.length > 0 && <em className={`not-italic text-xs px-2 rounded-full ${orderLate ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{pendingOrders.length}</em>}
+            <Bieu k="goi" size={18}/>Hàng đặt {pendingOrders.length > 0 && <em className={`not-italic text-xs px-2 rounded-full ${orderLate ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{pendingOrders.length}</em>}
           </button>
         </div>
 
