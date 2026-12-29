@@ -16,5 +16,5 @@ export default defineConfig({
     react(), { name: 'nguon-mau', enforce: 'pre', resolveId: s => /\/tqdNguon$/.test(s) ? o('nguonMau.js') : s === 'lucide-react' ? o('dep/lucide.jsx') : s === '@supabase/supabase-js' ? o('supabaseMau.js') : null }],
   css: { postcss: { plugins: [tailwind(tw), autoprefixer()] } },
   define: { 'import.meta.env.VITE_SUPABASE_URL': '"https://gia.invalid"', 'import.meta.env.VITE_SUPABASE_ANON_KEY': '"gia"' },
-  build: { outDir: o('../demo_dist'), emptyOutDir: true, assetsInlineLimit: 30000 },
+  build: { outDir: o('../demo_dist'), emptyOutDir: true, assetsInlineLimit: f => /\.webp$/.test(f) && !/nen_/.test(f) },
 })
