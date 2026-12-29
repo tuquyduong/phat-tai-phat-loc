@@ -8,7 +8,7 @@ export function MemoGiu({ children }) {
     if (!dich || dich === 'home') return
     const tab = { chitieu: 'expenses', lab: 'lab', trangsuc: 'jewelry', viec: 'viec' }[dich]
     if (tab) return bam(() => document.querySelector(`.nut-tab[data-k=${tab}]`))
-    await bam(() => document.querySelector('.o-khu[data-k=tqd]'))
+    await bam(() => [...document.querySelectorAll('.o')].find(b => b.textContent.includes('Tứ Quý')))
     if (dich === 'thang') await bam(nut('Theo tháng'))
     if (dich === 'chi') await bam(nut('Chi phí'))
     if (dich === 'tm') await bam(nut('Tiền mặt'))

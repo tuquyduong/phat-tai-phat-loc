@@ -13,8 +13,8 @@ const RE = new RegExp(`(${goc})\\uFE0F?(?:\\u200D(?:\\p{Extended_Pictographic})\
 export default defineConfig({
   root: o('.'), base: './',
   plugins: [{ name: 'bieu-tuong', enforce: 'pre', transform: (s, id) => /\/(src|demo)\/.*\.jsx?$/.test(id) && !id.includes('node_modules') ? { code: s.replace(RE, (_, e) => E[e]), map: null } : null },
-    react(), { name: 'nguon-mau', enforce: 'pre', resolveId: s => /\/tqdNguon$/.test(s) ? o('nguonMau.js') : s === '@supabase/supabase-js' ? o('supabaseMau.js') : null }],
+    react(), { name: 'nguon-mau', enforce: 'pre', resolveId: s => /\/tqdNguon$/.test(s) ? o('nguonMau.js') : s === 'lucide-react' ? o('dep/lucide.jsx') : s === '@supabase/supabase-js' ? o('supabaseMau.js') : null }],
   css: { postcss: { plugins: [tailwind(tw), autoprefixer()] } },
   define: { 'import.meta.env.VITE_SUPABASE_URL': '"https://gia.invalid"', 'import.meta.env.VITE_SUPABASE_ANON_KEY': '"gia"' },
-  build: { outDir: o('../demo_dist'), emptyOutDir: true, assetsInlineLimit: 0 },
+  build: { outDir: o('../demo_dist'), emptyOutDir: true, assetsInlineLimit: 30000 },
 })

@@ -7,6 +7,10 @@ import { Lock, Download, Upload, Database, Eye, EyeOff, LogOut, ChevronRight } f
 import Bieu from '../components/shared/Bieu'
 import { getLocalDateString } from '../lib/helpers'
 import { lunarOf } from '../lib/lunar'
+import { getBalanceAt } from '../lib/expenses'
+import { getWho, loadAll, upcoming } from '../lib/viec'
+import * as nguon from '../lib/tqdNguon'
+import { baoCao, homNayVN } from '../lib/tqd'
 import {
   supabase,
   loadUsage, readUsageCache, fmtBytes, USAGE_LIMITS,
@@ -184,6 +188,17 @@ function UsageBar({ label, used, limit, extra, err }) {
 export default function Home({ onNavigate, activeModules, email }) {
   const toast = useToast()
 
+  // Ba con số đầu ngày: tiền đang có, quán hôm nay, việc hôm nay. Chỗ nào chưa đọc được thì ẩn chỗ đó
+  const [tien, setTien] = useState(null), [quan, setQuan] = useState(null), [viecNay, setViecNay] = useState(null)
+  useEffect(() => {
+    const n = getLocalDateString(new Date()), who = getWho()
+    getBalanceAt(n).then(setTien).catch(() => {})
+    nguon.taiSo().then(d => { const h = homNayVN(); if (d?.layLuc) setQuan({ ...baoCao(d.so, d, h, h, h), layLuc: d.layLuc }) }).catch(() => {})
+    if (who) loadAll(who).then(d => { const u = upcoming(d.tasks, n); setViecNay({ tre: u.late.length, ds: [...u.late.map(x => ({ ...x, tre: true })), ...(u.today || [])].slice(0, 3) , nay: (u.today || []).length }) }).catch(() => {})
+  }, [])
+  const d_ = v => Math.round(v || 0).toLocaleString('vi-VN') + 'đ'
+  const [moHe, setMoHe] = useState(false)
+
   // Password states
   const [moSaoLuu, setMoSaoLuu] = useState(false)
   const [showSecurity, setShowSecurity] = useState(false)
@@ -222,7 +237,7 @@ export default function Home({ onNavigate, activeModules, email }) {
   const modules = [
     { id: 'jewelry',  label: 'Trang sức', sub: 'Kho, bán, nhập hàng' },
     { id: 'expenses', label: 'Thu Chi',   sub: 'Tiền vào, tiền ra, thẻ' },
-    { id: 'lab',      label: 'Lab Hub',   sub: 'Công thức và kho' },
+    { id: 'lab',      label: 'Lab',   sub: 'Công thức và kho' },
   ]
   const visibleModules = [
     ...modules.filter(m => activeModules.includes(m.id)),
@@ -480,30 +495,41 @@ export default function Home({ onNavigate, activeModules, email }) {
   return (
     <div className="pb-4">
       {/* Đầu màn */}
-      <div className="home-dau"><div className="home-hinh" aria-hidden="true" />
-        <div className="relative max-w-2xl mx-auto px-5">
-          <p className="home-ngay">{ngayChu}<span><i>&nbsp;· &nbsp;</i>{am.day} tháng {am.month} âm</span></p>
-          <h1 className="home-ten">Chi Mai</h1>
-          <p className="home-cau">Phát Tài Phát Lộc</p>
-        </div>
-      </div>
+      <div className="hd"><div className="hd-trong max-w-2xl mx-auto">
+        <p className="hd-ngay">{ngayChu}<br />{am.day} tháng {am.month} âm lịch</p>
+        <h1 className="hd-ten">Chi Mai</h1>
+        {tien && <button className="hd-tien" onClick={() => onNavigate('expenses')}>
+          <span className="hd-nhan">Tiền đang có</span>
+          <b className="hd-so">{d_(tien.cash + tien.transfer)}</b>
+          <span className="hd-phu">Tiền mặt {d_(tien.cash)}</span>
+        </button>}
+      </div></div>
 
-      {/* Các khu */}
-      <div className="home-khu max-w-2xl mx-auto px-4">
-        {visibleModules.map(m => (
-          <button key={m.id} onClick={() => onNavigate(m.id)} className="o-khu" data-k={m.id}>
-            <span className="o-bieu"><Bieu k={m.id} size={26} /></span>
-            <span className="o-chu"><b>{m.label}</b><small>{m.sub}</small></span>
-            <ChevronRight size={18} className="o-mui" />
-          </button>
-        ))}
+      <div className="tam max-w-2xl mx-auto">
+        <div className="luoi">
+          {visibleModules.map(m => (
+            <button key={m.id} onClick={() => onNavigate(m.id)} className="o"><span className="o-hinh"><Bieu k={m.id} size={62} /></span><span>{m.label}</span></button>
+          ))}
+        </div>
+
+        {quan && <button className="the" onClick={() => onNavigate('tqd')}>
+          <span className="the-dau"><b>Quán hôm nay</b><span>Số lúc {quan.layLuc}</span><ChevronRight size={16} /></span>
+          <span className="quan"><Bieu k="tqd" size={76} /><span><small>Còn lại sau chi phí</small><strong>{d_(quan.conLai)}</strong></span></span>
+          <span className="hai-so"><span><small>Doanh thu</small><b>{d_(quan.doanhThu)}</b></span><span><small>Chi phí</small><b>{d_(quan.chiPhi)}</b></span></span>
+        </button>}
+
+        {viecNay && <button className="the" onClick={() => onNavigate('viec')}>
+          <span className="the-dau"><b>Việc hôm nay</b><span>{viecNay.tre ? `${viecNay.tre} việc quá hạn` : viecNay.nay ? `${viecNay.nay} việc` : 'Không có việc'}</span><ChevronRight size={16} /></span>
+          {viecNay.ds.map(x => <span className="viec-d" key={x.t.id}><i className={x.tre ? 'tre' : ''} />{x.t.title}<em>{x.tre ? 'Quá hạn' : 'Hôm nay'}</em></span>)}
+        </button>}
+
+        <button className="the he-nut" onClick={() => setMoHe(!moHe)} aria-expanded={moHe}><Bieu k="ket" size={40} /><span><b>Cài đặt và sao lưu</b><small>Mật khẩu, dung lượng, tải dữ liệu về máy</small></span><ChevronIcon open={moHe} /></button>
       </div>
 
       {/* ============================================ */}
       {/* HỆ THỐNG: Bảo mật + Backup */}
       {/* ============================================ */}
-      <div className="home-he max-w-2xl mx-auto px-4 mt-6 space-y-3">
-        <p className="tieu-de">Hệ thống</p>
+      <div hidden={!moHe} className="max-w-2xl mx-auto px-4 mt-3 space-y-3">
 
         {/* Dung lượng đã dùng */}
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
@@ -682,7 +708,7 @@ export default function Home({ onNavigate, activeModules, email }) {
 
       {/* Version */}
       <div className="max-w-2xl mx-auto px-4 mt-4 text-center">
-        <p className="text-[10px] text-gray-300">Chi Mai v2.4 • Phát Tài Phát Lộc</p>
+        <p className="text-xs text-gray-400">Chi Mai v2.4 · Phát Tài Phát Lộc<br />Hình minh hoạ vẽ bằng AI (Google Flow)</p>
       </div>
     </div>
   )

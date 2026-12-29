@@ -6,10 +6,9 @@ const thang = goc => Object.fromEntries(NAC.map((n, i) => [n, W[i] >= 0 ? tron(h
 const ds = a => Object.fromEntries(NAC.map((n, i) => [n, h(a[i])]))
 const khoi = (chon, nhom) => `${chon}{${Object.entries(nhom).flatMap(([t, s]) => Object.entries(s).map(([n, v]) => `--${t}-${n}:${v.join(' ')}`)).join(';')}}\n`
 const PA = {
-  A: { n: ds(['#f3f6f3', '#e8ede9', '#d8dfda', '#bcc7c0', '#6f7d76', '#57645e', '#434f49', '#323d38', '#1d2824', '#121a17']), p: thang('#0f5342'), g: thang('#1b7a4f'), b: thang('#2a6478'), r: thang('#b03a28'), v: thang('#93690f'), k: thang('#a63d5c') },
-  B: { n: ds(['#f4f5f8', '#eaecf1', '#dde1e8', '#c1c7d1', '#707a89', '#566070', '#414a58', '#2e3541', '#141a24', '#0b0f16']), p: thang('#1f45a8'), g: thang('#0c7a55'), b: thang('#2067b8'), r: thang('#c22f3a'), v: thang('#94600a'), k: thang('#b03a74') },
-  C: { n: ds(['#f5f5f4', '#ebebe9', '#dededb', '#c4c4c0', '#777771', '#5e5e59', '#484844', '#363633', '#21211f', '#141413']), p: thang('#36414f'), g: thang('#2c6b3f'), b: thang('#24407f'), r: thang('#b3302b'), v: thang('#8a6119'), k: thang('#a83c5e') },
+  A: { n: ds(['#f5f7f5', '#ebefec', '#dde4df', '#c2ccc6', '#6e7b75', '#56625c', '#424d48', '#313b37', '#1a2521', '#101815']), p: thang('#0c5140'), g: thang('#14794b'), b: thang('#28607a'), r: thang('#b3362a'), v: thang('#8f6610'), k: thang('#a63d5c') },
+  B: { n: ds(['#faf6f3', '#f3ece7', '#e8ddd6', '#d3c3ba', '#857268', '#6b5a51', '#54453e', '#3f332d', '#2a1d18', '#1a110e']), p: thang('#a3161a'), g: thang('#2c6e46'), b: thang('#7a5a1c'), r: thang('#b5281e'), v: thang('#8a5f0e'), k: thang('#a63d5c') },
+  C: { n: ds(['#fff8f3', '#fdeee5', '#f8dfd2', '#ebc4b2', '#8d6f63', '#735a50', '#5a463e', '#46352f', '#3a2722', '#241612']), p: thang('#cf4632'), g: thang('#1b7d5c'), b: thang('#b0562a'), r: thang('#c03538'), v: thang('#96600c'), k: thang('#b8406a') },
 }
 let o = '/* Sinh từ mau.mjs, đừng sửa tay */\n' + Object.entries(PA).map(([k, v]) => khoi(`[data-gd=${k}]`, v)).join('')
-for (const [khu, goc] of Object.entries({ expenses: '#2c6b3f', lab: '#24407f', jewelry: '#936710', tqd: '#ab2c28' })) o += khoi(`[data-gd=C][data-khu=${khu}],[data-gd=C] [data-k=${khu}]`, { p: thang(goc) })
 writeFileSync(new URL('./mau.css', import.meta.url), o)

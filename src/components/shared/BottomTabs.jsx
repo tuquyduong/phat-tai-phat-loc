@@ -26,7 +26,7 @@ export default function BottomTabs({ activeTab, onTabChange, activeModules = [] 
           return (
             <button key={tab.id} onClick={() => onTabChange(tab.id)} aria-current={isActive ? 'page' : undefined}
               className={`nut-tab ${isActive ? 'dang-mo' : ''}`} data-k={tab.id}>
-              <span className="tab-bieu"><Bieu k={tab.id} size={23} /></span>
+              <span className="tab-bieu"><Bieu k={tab.id} size={32} /></span>
               <span className="tab-chu">{tab.label}</span>
             </button>
           )
