@@ -4,7 +4,7 @@ const bam = async (tim, lan = 200) => { for (let i = 0; i < lan; i++) { const b 
 const nut = chu => () => [...document.querySelectorAll('button')].find(b => b.textContent.includes(chu))
 export function MemoGiu({ children }) {
   useEffect(() => { (async () => {
-    const dich = location.hash.slice(1).replace(/^[ABC]-?/, '')
+    const dich = location.hash.slice(1)
     if (!dich || dich === 'home') return
     const tab = { chitieu: 'expenses', lab: 'lab', trangsuc: 'jewelry', viec: 'viec' }[dich]
     if (tab) return bam(() => document.querySelector(`.nut-tab[data-k=${tab}]`))

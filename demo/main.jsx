@@ -9,11 +9,12 @@ import '@fontsource/be-vietnam-pro/700.css'
 import '../src/index.css'
 import './dep/mau.css'
 import './dep/dep.css'
+import Login from '../src/components/Login.jsx'
 import { MemoGiu } from './moSan'
 
-const gd = v => { if (/^[ABC]$/.test(v || '')) document.documentElement.dataset.gd = v }
-gd(new URLSearchParams(location.search).get('gd') || location.hash.match(/^#([ABC])\b/)?.[1] || 'A')
-addEventListener('message', e => gd(e.data?.gd))           // trang duyệt đổi phương án mà không mất chỗ đang xem
 try { localStorage.setItem('viec_who', 'linh') } catch { /* bỏ qua */ }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<MemoGiu><App /></MemoGiu>)
+// #vao = màn đăng nhập · #mo = giữ nguyên màn mở · còn lại: màn mở 1,8 giây rồi vào app
+const h = location.hash.slice(1), mo = document.getElementById('mo')
+ReactDOM.createRoot(document.getElementById('root')).render(h === 'vao' ? <Login /> : <MemoGiu><App /></MemoGiu>)
+if (h !== 'mo') setTimeout(() => mo.classList.add('xong'), h ? 0 : 1800)

@@ -1,18 +1,16 @@
 // Màn đăng nhập (email + mật khẩu) và màn đặt mật khẩu mới lần đầu
 import { useState } from 'react'
-import { Lock, User, Eye, EyeOff, Package, KeyRound } from 'lucide-react'
+import { Lock, User, Eye, EyeOff, KeyRound } from 'lucide-react'
 import { signIn, signOut, changePassword, lastEmail } from '../lib/auth'
 
 function Shell({ title, sub, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-green-50 via-white to-emerald-50">
+    <div className="min-h-screen flex items-center justify-center p-4 vao">
       <div className="relative w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl shadow-lg mb-4">
-            <Package className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-800">{title}</h1>
-          <p className="text-gray-500 mt-1">{sub}</p>
+          <div className="mo-hoa mx-auto mb-2" style={{ width: 92, height: 92 }} />
+          <h1>{title}</h1>
+          <p className="phu mt-1">{sub}</p>
         </div>
         {children}
       </div>
