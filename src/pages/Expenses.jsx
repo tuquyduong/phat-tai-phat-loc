@@ -384,10 +384,10 @@ export default function Expenses() {
               </div>
             )}
 
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-              {[{v:null,l:'Tất cả'},{v:'cash',l:'💵 TM'},{v:'transfer',l:'🏦 CK'},{v:'credit',l:'💳 TD'}].map(f => (
-                <button key={f.v||'all'} onClick={() => { setFilterMethod(f.v); setFilterSub(null) }}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium ${filterMethod===f.v?'bg-gray-800 text-white':'bg-gray-100 text-gray-600'}`}>{f.l}</button>
+            <div className="loc-pt-hang">
+              {[{v:null,l:'Tất cả'},{v:'cash',l:'TM',k:'tien'},{v:'transfer',l:'CK',k:'bank'},{v:'credit',l:'TD',k:'the'}].map(f => (
+                <button key={f.v||'all'} onClick={() => { setFilterMethod(f.v); setFilterSub(null) }} aria-pressed={filterMethod===f.v} className="loc-pt">
+                  {f.k && <Bieu k={f.k} size={30}/>}{f.l}</button>
               ))}
             </div>
             {((filterMethod==='transfer' && accounts.length > 0) || (filterMethod==='credit' && cards.length > 0)) && (
@@ -399,14 +399,11 @@ export default function Expenses() {
               </div>
             )}
             {categories.length>0 && (
-              <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                <button onClick={() => setFilterCategory(null)}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium ${!filterCategory?'bg-green-600 text-white':'bg-gray-100 text-gray-600'}`}>Tất cả DM</button>
+              <div className="loc-dm no-scrollbar">
+                <button onClick={() => setFilterCategory(null)} aria-pressed={!filterCategory}><span><Bieu k="mai" size={44}/></span>Tất cả</button>
                 {categories.map(c => (
-                  <button key={c.id} onClick={() => setFilterCategory(filterCategory===c.id?null:c.id)}
-                    className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium ${filterCategory===c.id?'text-white':'bg-gray-100 text-gray-600'}`}
-                    style={filterCategory===c.id?{backgroundColor:c.color}:{}}>
-{c.icon} {c.name}</button>
+                  <button key={c.id} onClick={() => setFilterCategory(filterCategory===c.id?null:c.id)} aria-pressed={filterCategory===c.id}>
+                    <span><Bieu e={c.icon} size={44}/></span>{c.name}</button>
                 ))}
               </div>
             )}

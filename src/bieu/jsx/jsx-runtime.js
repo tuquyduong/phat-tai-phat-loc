@@ -8,7 +8,7 @@ const NUT_MAU = /\bbg-(green|emerald|purple|red|blue|gray|amber)-(500|600|700|80
 const mot = (m, k, net) => {
   const e = bo(m)
   if (CHAM[e]) return R.jsx('i', { className: 'cham', style: { background: CHAM[e] }, 'aria-hidden': true }, k)
-  if (HINH[e] && !((net || NET.has(e)) && CHU[e])) return R.jsx('i', { className: 'bt', style: kieu(HINH[e]), 'aria-hidden': true }, k)
+  if (HINH[e] && !(NET.has(e) && CHU[e])) return R.jsx('i', { className: net ? 'bt khung' : 'bt', style: kieu(HINH[e]), 'aria-hidden': true }, k)
   return CHU[e] ? R.jsx('i', { className: 'bn', 'aria-hidden': true, children: CHU[e] }, k) : m
 }
 const tach = (s, net) => {
