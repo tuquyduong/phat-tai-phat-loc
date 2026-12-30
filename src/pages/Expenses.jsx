@@ -744,7 +744,7 @@ function PayCreditForm({ isOpen, onClose, toast, onSaved, closeBal, cards = [], 
           className={`px-3 py-2 rounded-full text-xs font-bold border-2 ${cardId===c.id ? 'text-white' : 'bg-white text-gray-600 border-gray-200'}`}
           style={cardId===c.id ? { background: c.color, borderColor: c.color } : {}}>💳 {c.name}</button>)}</div>}
         <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 text-center">
-          <p className="text-xs text-purple-600">{card ? `Nợ thẻ ${card.name} hiện tại` : 'Nợ TD hiện tại'}</p>
+          <p className="text-xs text-gray-600">{card ? `Nợ thẻ ${card.name} hiện tại` : 'Nợ TD hiện tại'}</p>
           <p className={`text-xl font-bold ${creditDebt>0?'text-red-600':'text-green-600'}`}>{creditDebt>0?'-':''}{moneyFull(Math.abs(creditDebt))}</p>
         </div>
 
@@ -767,8 +767,8 @@ function PayCreditForm({ isOpen, onClose, toast, onSaved, closeBal, cards = [], 
 
           {amount && Number(amount)>0 && (
             <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 text-xs space-y-0.5">
-              {source!=='credit' && <p className="text-purple-700 font-medium">{source==='cash'?'💵':'🏦'} {srcName}: {moneyFull(srcBal)} → {moneyFull(srcBal-Number(amount))}</p>}
-              <p className="text-purple-700 font-medium">💳 {card ? 'Nợ thẻ ' + card.name : 'Nợ TD'}: {moneyFull(creditDebt)} → {moneyFull(creditDebt-Number(amount))}</p>
+              {source!=='credit' && <p className="text-gray-700 font-medium">{source==='cash'?'💵':'🏦'} {srcName}: {moneyFull(srcBal)} → {moneyFull(srcBal-Number(amount))}</p>}
+              <p className="text-gray-700 font-medium">💳 {card ? 'Nợ thẻ ' + card.name : 'Nợ TD'}: {moneyFull(creditDebt)} → {moneyFull(creditDebt-Number(amount))}</p>
             </div>
           )}
 
@@ -1064,7 +1064,7 @@ function CardsSheet({ isOpen, onClose, cards, cardDebts, toast, onSaved, onRecon
     <Modal isOpen={isOpen} onClose={onClose} title="💳 Thẻ tín dụng">
       <div className="space-y-3 p-5">
         <div className="bg-purple-50 rounded-xl p-3 flex justify-between items-baseline"><span className="text-sm text-purple-700">Tổng nợ thẻ</span>
-          <b className="text-lg text-purple-800">{moneyFull(total)}</b></div>
+          <b className="text-lg text-gray-800">{moneyFull(total)}</b></div>
 
         {cards.map(c => { const d = Math.round(cardDebts[c.id] || 0)
           return edit && edit !== 'new' && edit.id === c.id ? <CardForm key={c.id} initial={c} toast={toast} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); onSaved() }}/> : (
@@ -1307,7 +1307,7 @@ function SourceChips({ accounts, value, onChange, cash = true, exclude, balances
         <button key={o.id} onClick={() => onChange(o.id)} aria-pressed={value === o.id}
           className={`px-3 py-2 rounded-xl text-xs font-bold border-2 text-left ${value === o.id ? 'text-white' : 'bg-white text-gray-600 border-gray-200'}`}
           style={value === o.id ? { background: o.color || 'rgb(var(--p-600))', borderColor: o.color || 'rgb(var(--p-600))' } : {}}>
-          {o.label}{o.bal !== undefined && <span className={`block text-[10px] font-medium ${value === o.id ? 'text-white/80' : 'text-gray-400'}`}>{formatMoney(Math.round(o.bal))}</span>}
+          {o.label}{o.bal !== undefined && <span className={`block text-[10px] font-medium ${value === o.id ? 'text-white' : 'text-gray-400'}`}>{formatMoney(Math.round(o.bal))}</span>}
         </button>))}
     </div>
   )
