@@ -29,7 +29,7 @@
     <script>
       // Mạng yếu, tệp chương trình chưa về: quá 12 giây thì cho nút tải lại thay vì đứng ở màn mở
       setTimeout(function () {
-        var m = document.getElementById('mo'); if (!m) return
+        var m = document.getElementById('mo'); if (!m || document.getElementById('root').childElementCount) return
         var b = document.createElement('button'); b.className = 'mo-lai'; b.textContent = 'Mạng chậm, chạm để tải lại'
         b.onclick = function () { location.reload() }; m.removeAttribute('aria-hidden'); m.appendChild(b)
       }, 12000)

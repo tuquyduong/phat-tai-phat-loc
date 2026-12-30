@@ -274,7 +274,7 @@ export default function Expenses() {
   const srcLabel = (m, accId) => m === 'cash' ? 'TM' : (accName(accId) || 'CK')
 
   return (
-    <div className="pb-20">
+    <div className="pb-28">
       <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <h2 className="text-lg font-bold text-gray-800"><Bieu k="expenses" size={25}/>Thu Chi</h2>

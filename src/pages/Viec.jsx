@@ -603,7 +603,7 @@ function Calendar({ month, setMonth, today, tasks, cfg, onOpen, marks = {}, show
         })}
       </div>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-500">
-        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2.5 h-2.5 rounded bg-emerald-50 border border-emerald-300"/>ngày trai</span>
+        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2.5 h-2.5 rounded bg-emerald-300"/>ngày trai</span>
         <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-lam"/>có việc</span>
         <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-red-500"/>sót</span>
         <span className="whitespace-nowrap">📦 hàng đặt</span>
