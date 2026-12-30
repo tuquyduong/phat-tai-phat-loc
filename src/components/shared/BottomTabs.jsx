@@ -1,14 +1,15 @@
+import Bieu from './Bieu'
 // ============================================
 // BOTTOM TABS - FILE MỚI
 // Navigation bar dưới cùng cho multi-module
 // ============================================
 
 const ALL_TABS = [
-  { id: 'home', icon: '🏠', label: 'Home' },
-  { id: 'expenses', icon: '💰', label: 'Thu Chi' },
-  { id: 'lab', icon: '🧪', label: 'Lab' },
-  { id: 'jewelry', icon: '💎', label: 'Trang sức' },
-  { id: 'viec', icon: '📅', label: 'Việc' },
+  { id: 'home', label: 'Trang chủ' },
+  { id: 'expenses', label: 'Thu Chi' },
+  { id: 'lab', label: 'Lab' },
+  { id: 'jewelry', label: 'Trang sức' },
+  { id: 'viec', label: 'Việc' },
 ]
 
 export default function BottomTabs({ activeTab, onTabChange, activeModules = [] }) {
@@ -18,32 +19,19 @@ export default function BottomTabs({ activeTab, onTabChange, activeModules = [] 
   )
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-      <div className="flex justify-around items-center max-w-2xl mx-auto">
+    <nav className="thanh-tab fixed bottom-0 left-0 right-0 z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <div className="flex justify-around items-stretch max-w-2xl mx-auto px-1">
         {visibleTabs.map(tab => {
           const isActive = activeTab === tab.id
           return (
-            <button
-              key={tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={`flex flex-col items-center py-2.5 px-3 min-w-0 flex-1 transition-all ${
-                isActive ? 'text-green-600' : 'text-gray-400'
-              }`}
-            >
-              <span className={`text-xl leading-none transition-transform ${isActive ? 'scale-110' : ''}`}>
-                {tab.icon}
-              </span>
-              <span className={`text-[10px] mt-1 truncate ${isActive ? 'font-bold' : ''}`}>
-                {tab.label}
-              </span>
-              {isActive && (
-                <div className="w-5 h-0.5 bg-green-500 rounded-full mt-0.5" />
-              )}
+            <button key={tab.id} onClick={() => onTabChange(tab.id)} aria-current={isActive ? 'page' : undefined}
+              className={`nut-tab ${isActive ? 'dang-mo' : ''}`} data-k={tab.id}>
+              <span className="tab-bieu"><Bieu k={tab.id} size={26} /></span>
+              <span className="tab-chu">{tab.label}</span>
             </button>
           )
         })}
       </div>
-    </div>
+    </nav>
   )
 }

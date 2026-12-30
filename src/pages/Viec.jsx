@@ -2,6 +2,7 @@
 // TAB VIỆC — Lịch âm dương, To-do, Daily, ngày trai
 // Màn chính chỉ có lịch; bấm ngày mở bảng chi tiết.
 // ============================================
+import Bieu from '../components/shared/Bieu'
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { onFresh } from '../lib/offline'
 import {
@@ -445,17 +446,16 @@ export default function Viec({ onNavigate, account, go, onGoDone }) {
   const runD = running && data.daily.find(d => d.id === running.daily_id)
 
   const header = (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-      <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center gap-2">
-        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${AVA[who]}`}>{INI[who]}</span>
-        <h2 className="text-lg font-bold text-gray-800 flex-1 truncate">📅 {PEOPLE[who]}</h2>
+    <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30">
+      <div className="max-w-2xl mx-auto pl-3 pr-1.5 py-2.5 flex items-center gap-1">
+        <h2 className="text-lg font-bold text-gray-800 flex-1 truncate"><Bieu k="viec" size={22}/>{PEOPLE[who]}</h2>
         <button onClick={() => { setMonth(today.slice(0, 7)); setSel(today) }}
-          className="text-sm px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 font-medium active:scale-95">Hôm nay</button>
-        <button onClick={() => { setSearchOpen(true); listNotes().then(setNoteList).catch(() => {}) }} className="w-10 h-10 rounded-full text-lg bg-purple-50 active:bg-purple-100" aria-label="Tìm kiếm">🔍</button>
-        <button onClick={() => setView('notes')} className="relative w-10 h-10 rounded-full text-lg active:bg-gray-100" aria-label="Ghi chú">📝
+          className="nut-hn text-xs px-2.5 py-2 rounded-full whitespace-nowrap bg-purple-50 text-purple-700 font-medium active:scale-95">Hôm nay</button>
+        <button onClick={() => { setSearchOpen(true); listNotes().then(setNoteList).catch(() => {}) }} className="w-9 h-10 rounded-full text-lg bg-purple-50 active:bg-purple-100" aria-label="Tìm kiếm">🔍</button>
+        <button onClick={() => setView('notes')} className="relative w-9 h-10 rounded-full text-lg active:bg-gray-100" aria-label="Ghi chú">📝
           {noteNew > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">{noteNew}</span>}</button>
-        <button onClick={() => setView('proj')} className="w-10 h-10 rounded-full text-lg active:bg-gray-100" aria-label="Kế hoạch">🎯</button>
-        <button onClick={() => setView('set')} className="w-10 h-10 rounded-full text-lg active:bg-gray-100" aria-label="Cài đặt">⚙️</button>
+        <button onClick={() => setView('proj')} className="w-9 h-10 rounded-full text-lg active:bg-gray-100" aria-label="Kế hoạch">🎯</button>
+        <button onClick={() => setView('set')} className="w-9 h-10 rounded-full text-lg active:bg-gray-100" aria-label="Cài đặt">⚙️</button>
       </div>
     </header>
   )
@@ -513,13 +513,13 @@ export default function Viec({ onNavigate, account, go, onGoDone }) {
 
         <div className="flex gap-1.5 mt-3 mb-2 bg-gray-200/70 rounded-2xl p-1">
           <button onClick={() => setTab('up')} className={`flex-1 py-2.5 rounded-xl text-sm whitespace-nowrap flex items-center justify-center gap-1.5 ${tab === 'up' ? 'bg-white font-semibold text-gray-800 shadow-sm' : 'text-gray-500'}`}>
-            ⚠️ Sắp tới {upN > 0 && <em className={`not-italic text-xs px-2 rounded-full ${U.late.length ? 'bg-red-600 text-white font-semibold' : 'bg-purple-100 text-purple-700'}`}>{upN}</em>}
+            <Bieu k="chuong" size={18}/>Sắp tới {upN > 0 && <em className={`not-italic text-xs px-2 rounded-full ${U.late.length ? 'bg-red-600 text-white font-semibold' : 'bg-purple-100 text-purple-700'}`}>{upN}</em>}
           </button>
           <button onClick={() => setTab('daily')} className={`flex-1 py-2.5 rounded-xl text-sm whitespace-nowrap flex items-center justify-center gap-1.5 ${tab === 'daily' ? 'bg-white font-semibold text-gray-800 shadow-sm' : 'text-gray-500'}`}>
-            ◎ Daily <em className="not-italic text-xs px-2 rounded-full bg-emerald-100 text-emerald-700">{avg}%</em>
+            <Bieu k="dich" size={18}/>Daily <em className="not-italic text-xs px-2 rounded-full bg-emerald-100 text-emerald-700">{avg}%</em>
           </button>
           <button onClick={() => setTab('ord')} className={`flex-1 py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5 whitespace-nowrap ${tab === 'ord' ? 'bg-white font-semibold text-gray-800 shadow-sm' : 'text-gray-500'}`}>
-            📦 Hàng đặt {pendingOrders.length > 0 && <em className={`not-italic text-xs px-2 rounded-full ${orderLate ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{pendingOrders.length}</em>}
+            <Bieu k="goi" size={18}/>Hàng đặt {pendingOrders.length > 0 && <em className={`not-italic text-xs px-2 rounded-full ${orderLate ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{pendingOrders.length}</em>}
           </button>
         </div>
 
@@ -580,19 +580,19 @@ function Calendar({ month, setMonth, today, tasks, cfg, onOpen, marks = {}, show
         <button onClick={() => shift(1)} className="w-11 h-11 rounded-full text-2xl text-gray-500 active:bg-gray-100" aria-label="Tháng sau">›</button>
       </div>
       <div className="grid grid-cols-7 gap-1">
-        {WD.map(w => <div key={w} className={`text-center text-xs pb-1 ${w === 'CN' ? 'text-red-400' : 'text-gray-400'}`}>{w}</div>)}
+        {WD.map(w => <div key={w} className={`text-center text-xs pb-1 ${w === 'CN' ? 'text-red-600' : 'text-gray-400'}`}>{w}</div>)}
         {cells.map(d => {
           const iso = getLocalDateString(d), L = lunarOf(iso), out = d.getMonth() !== m - 1
           const trai = isTraiDay(iso, cfg), isToday = iso === today, ts = byDay[iso] || []
           const open = ts.filter(x => !x.done).length
-          const mark = open ? (iso < today ? 'bg-red-500' : 'bg-purple-500') : ts.length ? 'bg-emerald-400' : ''
+          const mark = open ? (iso < today ? 'bg-red-500' : 'bg-lam') : ts.length ? 'bg-emerald-400' : ''
           return (
             <button key={iso} onClick={() => onOpen(iso)}
               className={`relative rounded-xl flex flex-col items-center justify-center min-h-[50px] border-[1.5px] active:scale-95 transition-transform
                 ${isToday ? `border-purple-600 border-2 shadow-sm ${trai ? 'bg-emerald-50' : 'bg-purple-50'}` : trai ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-transparent'} ${out ? 'opacity-35' : ''}`}
               aria-label={`Ngày ${d.getDate()}, ${L.day} tháng ${L.month} âm${trai ? ', ngày trai' : ''}${showHair && hairOf(iso)?.good ? ', ngày tốt cắt tóc' : ''}${open ? `, ${open} việc` : ''}${marks[iso] ? ', có mốc Trang sức/Lab' : ''}${etaDays.has(iso) ? ', có hàng đặt đang về' : ''}${flags[iso] ? ', có hạn kế hoạch' : ''}${cycMarks[iso] ? ', có mốc chu kỳ thuốc' : ''}`}>
-              <span className={`text-base font-semibold leading-none ${isToday ? 'bg-purple-600 text-white w-7 h-7 rounded-full flex items-center justify-center' : d.getDay() === 0 ? 'text-red-500' : 'text-gray-900'}`}>{d.getDate()}</span>
-              <span className={`text-[11px] leading-tight mt-0.5 ${trai ? 'text-emerald-700 font-semibold' : L.day === 1 || L.day === 15 ? 'text-orange-700 font-semibold' : 'text-orange-600/80'}`}>{lunarLabel(L)}</span>
+              <span className={`text-base font-semibold leading-none ${isToday ? 'bg-purple-600 text-white w-7 h-7 rounded-full flex items-center justify-center' : d.getDay() === 0 ? 'text-red-600' : 'text-gray-900'}`}>{d.getDate()}</span>
+              <span className={`text-[11px] leading-tight mt-0.5 ${trai ? 'text-emerald-700 font-semibold' : L.day === 1 || L.day === 15 ? 'text-orange-700 font-semibold' : 'text-orange-700'}`}>{lunarLabel(L)}</span>
               {showHair && hairOf(iso)?.good && <span className="absolute bottom-0.5 right-1 text-[10px] leading-none font-bold text-red-600" aria-hidden="true">✂</span>}
               {(marks[iso]?.jewelry || marks[iso]?.lab) && <span className="absolute top-0.5 left-1 text-[9px] leading-none" aria-hidden="true">{marks[iso].jewelry ? '💎' : ''}{marks[iso].lab ? '🧪' : ''}</span>}
               {etaDays.has(iso) && <span className="absolute top-0.5 right-1 text-[10px] leading-none" aria-hidden="true">📦</span>}
@@ -603,8 +603,8 @@ function Calendar({ month, setMonth, today, tasks, cfg, onOpen, marks = {}, show
         })}
       </div>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-500">
-        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2.5 h-2.5 rounded bg-emerald-50 border border-emerald-300"/>ngày trai</span>
-        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-purple-500"/>có việc</span>
+        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2.5 h-2.5 rounded bg-emerald-300"/>ngày trai</span>
+        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-lam"/>có việc</span>
         <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-red-500"/>sót</span>
         <span className="whitespace-nowrap">📦 hàng đặt</span>
         <span className="whitespace-nowrap">💎🧪 mốc</span>
@@ -1560,7 +1560,7 @@ function ProjectsPage({ who, projects, tasks, today, onOpen, onSave, onBack }) {
 
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">Kế hoạch</h2>
         <button onClick={() => setAdding(true)} className="w-11 h-11 text-2xl text-purple-600" aria-label="Thêm kế hoạch">+</button></div></header>
@@ -1612,7 +1612,7 @@ function ProjectDetail({ who, project: p, tasks, today, daily = [], logs = [], o
   const removeSub = name => onRemoveGroup(p, name, tasks.some(t => t.project_id === p.id && (t.group_name || 'Chung') === name))   // việc giữ lại, về "Chung"
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800 truncate">{p.emoji} {p.name}</h2>
         <button onClick={() => setEditP(!editP)} className="w-11 h-11 text-lg" aria-label="Sửa kế hoạch">✏️</button></div></header>
@@ -1756,7 +1756,7 @@ function StatsPage({ daily, logs, today, now, onBack }) {
   const R = 75, HOLE = 46
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">Thống kê Daily</h2><span className="w-11"/></div></header>
       <div className="max-w-2xl mx-auto px-3 pt-3">
@@ -1861,7 +1861,7 @@ function SettingsPage({ who, kid, cfg, onCfg, daily, onEditDaily, onSwitch, onBa
   }
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">Cài đặt Việc</h2><span className="w-11"/></div></header>
       <div className="max-w-2xl mx-auto px-3 pt-3 flex flex-col gap-3">
@@ -1963,7 +1963,7 @@ function DailyForm({ initial, who, projects = [], onSave, onBack, onStart, onMan
   }
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-30"><div className="max-w-2xl mx-auto px-2 py-2 flex items-center">
         <button onClick={onBack} className="w-11 h-11 text-2xl text-gray-500" aria-label="Quay lại">‹</button>
         <h2 className="flex-1 text-center text-lg font-bold text-gray-800">{initial ? 'Sửa Daily' : 'Thêm Daily'}</h2><span className="w-11"/></div></header>
       <div className="max-w-2xl mx-auto px-3 pt-3">

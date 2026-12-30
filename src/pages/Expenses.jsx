@@ -6,11 +6,12 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { onFresh } from '../lib/offline'
 import {
   RefreshCw, ChevronLeft, ChevronRight, Trash2,
-  ArrowUpCircle, ArrowDownCircle, Settings, Plus, X, Edit2, ArrowLeftRight, CreditCard,
+  Settings, Plus, Minus, X, Edit2, ArrowLeftRight, CreditCard,
   Search
 } from 'lucide-react'
 import { useToast } from '../components/Toast'
 import Modal from '../components/Modal'
+import Bieu from '../components/shared/Bieu'
 import { formatMoney, moneyFull, getLocalDateString, stripVN } from '../lib/helpers'
 import {
   getExpenseCategories, createExpenseCategory, updateExpenseCategory, deleteExpenseCategory,
@@ -273,10 +274,10 @@ export default function Expenses() {
   const srcLabel = (m, accId) => m === 'cash' ? 'TM' : (accName(accId) || 'CK')
 
   return (
-    <div className="pb-4">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+    <div className="pb-28">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">💰 Thu Chi</h2>
+          <h2 className="text-lg font-bold text-gray-800"><Bieu k="expenses" size={25}/>Thu Chi</h2>
           <div className="flex items-center gap-1">
             <button onClick={() => setShowHealth(true)} aria-label="Sức khoẻ sổ" className="p-2 text-gray-400 hover:text-gray-600 rounded-lg text-base">🩺</button>
             <button onClick={() => setShowInitBal(true)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg text-base">💰</button>
@@ -295,10 +296,10 @@ export default function Expenses() {
         </div>
 
         {/* Balance bar */}
-        <div className="bg-gradient-to-r from-gray-700 to-gray-800 rounded-xl p-3 mb-3 text-white">
+        <div className="the-tien rounded-xl p-4 mb-3 text-white">
           {/* Tiền đang có = tiền mặt + chuyển khoản (chưa trừ nợ thẻ) */}
           <div className="flex items-end justify-between gap-3 mb-2">
-            <div className="min-w-0"><p className="text-[11px] text-gray-300">💰 {isCurMonth ? 'Tiền đang có' : 'Tiền có cuối tháng'} · TM + CK</p>
+            <div className="min-w-0"><p className="text-[11px] text-gray-300">{isCurMonth ? 'Tiền đang có' : 'Tiền có cuối tháng'} · TM + CK</p>
               <p className={`text-2xl font-bold leading-tight ${closeBal.cash + closeBal.transfer >= 0 ? 'text-white' : 'text-red-300'}`}>{moneyFull(closeBal.cash + closeBal.transfer)}</p></div>
             <div className="text-right flex-shrink-0"><p className="text-[11px] text-gray-400">Trừ nợ thẻ còn</p>
               <p className={`text-sm font-bold ${closeBal.total>=0?'text-green-300':'text-red-300'}`}>{moneyFull(closeBal.total)}</p></div>
@@ -306,15 +307,15 @@ export default function Expenses() {
           <p className="text-[11px] text-gray-400 mb-2">Ròng đầu tháng {moneyFull(openBal.total)} → cuối tháng {moneyFull(closeBal.total)}</p>
           <div className="flex gap-1.5">
             <button onClick={() => setRecon({ kind: 'cash' })} aria-label="Đối soát tiền mặt" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <p className="text-[9px] text-gray-400">💵 TM ⚖️</p>
+              <Bieu k="tien" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">Tiền mặt</p>
               <p className={`text-xs font-bold ${closeBal.cash>=0?'text-amber-300':'text-red-300'}`}>{formatMoney(closeBal.cash)}</p>
             </button>
             <button onClick={() => setShowAccounts(true)} aria-label="Tài khoản ngân hàng" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <p className="text-[9px] text-gray-400">{accounts.length ? `🏦 CK · ${accounts.length} TK ›` : '🏦 CK ›'}</p>
+              <Bieu k="bank" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">{accounts.length ? `${accounts.length} tài khoản` : 'Tài khoản'}</p>
               <p className={`text-xs font-bold ${closeBal.transfer>=0?'text-blue-300':'text-red-300'}`}>{formatMoney(closeBal.transfer)}</p>
             </button>
             <button onClick={() => setShowCards(true)} aria-label="Thẻ tín dụng" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <p className="text-[9px] text-gray-400">💳 Nợ TD ›</p>
+              <Bieu k="the" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">Nợ thẻ</p>
               <p className={`text-xs font-bold ${closeBal.credit<=0?'text-green-300':'text-red-300'}`}>{closeBal.credit>0?'-':''}{formatMoney(Math.abs(closeBal.credit))}</p>
             </button>
           </div>
@@ -322,28 +323,28 @@ export default function Expenses() {
 
         {/* Thu/Chi/Cân đối */}
         <div className="grid grid-cols-3 gap-2 mb-3">
-          <div className="bg-green-50 border border-green-200 rounded-xl p-2.5 text-center">
-            <p className="text-[10px] text-green-600 font-medium">Thu</p>
-            <p className="text-sm font-bold text-green-700 mt-0.5">{formatMoney(summary.totalIncome)}</p>
+          <div className="bg-green-50 border border-green-200 rounded-xl px-1 py-2.5 text-center">
+            <p className="text-xs text-green-600 font-medium">Thu</p>
+            <p className="text-[13.5px] tracking-tight tabular-nums font-bold text-green-700 mt-0.5">{formatMoney(summary.totalIncome)}</p>
           </div>
-          <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-center">
-            <p className="text-[10px] text-red-600 font-medium">Chi</p>
-            <p className="text-sm font-bold text-red-700 mt-0.5">{formatMoney(summary.totalExpense)}</p>
+          <div className="bg-red-50 border border-red-200 rounded-xl px-1 py-2.5 text-center">
+            <p className="text-xs text-red-600 font-medium">Chi</p>
+            <p className="text-[13.5px] tracking-tight tabular-nums font-bold text-red-700 mt-0.5">{formatMoney(summary.totalExpense)}</p>
           </div>
-          <div className={`border rounded-xl p-2.5 text-center ${summary.balance>=0?'bg-blue-50 border-blue-200':'bg-amber-50 border-amber-200'}`}>
-            <p className={`text-[10px] font-medium ${summary.balance>=0?'text-blue-600':'text-amber-600'}`}>Tháng này</p>
-            <p className={`text-sm font-bold mt-0.5 ${summary.balance>=0?'text-blue-700':'text-amber-700'}`}>{summary.balance>=0?'+':''}{formatMoney(summary.balance)}</p>
+          <div className={`border rounded-xl px-1 py-2.5 text-center ${summary.balance>=0?'bg-green-50 border-green-200':'bg-amber-50 border-amber-200'}`}>
+            <p className={`text-xs font-medium ${summary.balance>=0?'text-green-600':'text-amber-600'}`}>Tháng này</p>
+            <p className={`text-[13.5px] tracking-tight tabular-nums font-bold mt-0.5 ${summary.balance>=0?'text-green-700':'text-amber-700'}`}>{summary.balance>=0?'+':''}{formatMoney(summary.balance)}</p>
           </div>
         </div>
 
         {/* Tabs */}
         <div className="flex gap-2 mb-3">
           <button onClick={() => { setActiveView('list'); setFilterCategory(null); setFilterMethod(null) }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${activeView==='list'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Giao dịch</button>
+            className={`flex-auto px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='list'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Giao dịch</button>
           <button onClick={() => setActiveView('summary')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${activeView==='summary'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Tổng hợp</button>
+            className={`flex-auto px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='summary'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>Tổng hợp</button>
           <button onClick={() => { setActiveView('muc'); setMucOpen(null) }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='muc'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>🏷 Theo mục</button>
+            className={`flex-auto px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeView==='muc'?'bg-green-500 text-white shadow-md':'bg-white text-gray-600'}`}>🏷 Theo mục</button>
         </div>
 
         {/* Filters */}
@@ -383,10 +384,10 @@ export default function Expenses() {
               </div>
             )}
 
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-              {[{v:null,l:'Tất cả'},{v:'cash',l:'💵 TM'},{v:'transfer',l:'🏦 CK'},{v:'credit',l:'💳 TD'}].map(f => (
-                <button key={f.v||'all'} onClick={() => { setFilterMethod(f.v); setFilterSub(null) }}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium ${filterMethod===f.v?'bg-gray-800 text-white':'bg-gray-100 text-gray-600'}`}>{f.l}</button>
+            <div className="loc-pt-hang">
+              {[{v:null,l:'Tất cả'},{v:'cash',l:'TM',k:'tien'},{v:'transfer',l:'CK',k:'bank'},{v:'credit',l:'TD',k:'the'}].map(f => (
+                <button key={f.v||'all'} onClick={() => { setFilterMethod(f.v); setFilterSub(null) }} aria-pressed={filterMethod===f.v} className="loc-pt">
+                  {f.k && <Bieu k={f.k} size={21}/>}{f.l}</button>
               ))}
             </div>
             {((filterMethod==='transfer' && accounts.length > 0) || (filterMethod==='credit' && cards.length > 0)) && (
@@ -398,14 +399,11 @@ export default function Expenses() {
               </div>
             )}
             {categories.length>0 && (
-              <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                <button onClick={() => setFilterCategory(null)}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium ${!filterCategory?'bg-green-600 text-white':'bg-gray-100 text-gray-600'}`}>Tất cả DM</button>
+              <div className="loc-dm no-scrollbar">
+                <button onClick={() => setFilterCategory(null)} aria-pressed={!filterCategory}><span><Bieu k="mai" size={30}/></span>Tất cả</button>
                 {categories.map(c => (
-                  <button key={c.id} onClick={() => setFilterCategory(filterCategory===c.id?null:c.id)}
-                    className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium ${filterCategory===c.id?'text-white':'bg-gray-100 text-gray-600'}`}
-                    style={filterCategory===c.id?{backgroundColor:c.color}:{}}>
-{c.icon} {c.name}</button>
+                  <button key={c.id} onClick={() => setFilterCategory(filterCategory===c.id?null:c.id)} aria-pressed={filterCategory===c.id}>
+                    <span><Bieu e={c.icon} size={30}/></span>{c.name}</button>
                 ))}
               </div>
             )}
@@ -423,7 +421,7 @@ export default function Expenses() {
           <SummaryView summary={summary} onCatClick={(id) => { setFilterCategory(id); setActiveView('list') }} />
         ) : groupedTx.length===0 ? (
           <div className="bg-white rounded-xl p-8 text-center">
-            <div className="text-4xl mb-2">📝</div>
+            <Bieu k="so" size={60} className="mx-auto mb-2"/>
             <p className="text-gray-500 text-sm">{filterCategory||filterMethod?'Không có giao dịch phù hợp':'Chưa có giao dịch nào'}</p>
             <button onClick={() => handleAddTx('expense')} className="mt-3 text-green-600 font-medium text-sm">+ Thêm giao dịch đầu tiên</button>
           </div>
@@ -441,7 +439,7 @@ export default function Expenses() {
                   {txs.map((tx,i) => (
                     <div key={tx.id} className={`flex items-center gap-3 px-4 py-3 active:bg-gray-50 cursor-pointer ${i<txs.length-1?'border-b border-gray-50':''}`}
                       onClick={() => handleEditTx(tx)}>
-                      <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-lg" style={{backgroundColor:txBg(tx)}}>{txIcon(tx)}</div>
+                      <Bieu e={txIcon(tx)} size={32} className="flex-shrink-0"/>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-800 truncate">{txLabel(tx)}</p>
                         <div className="flex items-center gap-1.5 mt-0.5 min-w-0 overflow-hidden">
@@ -465,13 +463,13 @@ export default function Expenses() {
         )}
       </div>
 
-      {/* FABs */}
-      <div className="fixed right-4 flex flex-col gap-2 z-40" style={{bottom:'calc(4.5rem + env(safe-area-inset-bottom, 0px))'}}>
-        <button onClick={() => setShowTransfer(true)} className="w-11 h-11 bg-indigo-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><ArrowLeftRight size={18}/></button>
-        <button onClick={() => setShowPayCredit(true)} className="w-11 h-11 bg-purple-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><CreditCard size={18}/></button>
-        <button onClick={() => handleAddTx('income')} className="w-12 h-12 bg-green-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><ArrowDownCircle size={24}/></button>
-        <button onClick={() => handleAddTx('expense')} className="w-12 h-12 bg-red-500 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90"><ArrowUpCircle size={24}/></button>
-      </div>
+      {/* Bốn việc hay làm: thanh liền trên thanh dưới, hai việc chính nổi, hai việc phụ nhạt */}
+      <div className="thanh-viec-boc"><div className="thanh-viec">
+        <button onClick={() => handleAddTx('expense')} className="vc vc-chi"><Minus size={18}/>Chi</button>
+        <button onClick={() => handleAddTx('income')} className="vc vc-thu"><Plus size={18}/>Thu</button>
+        <button onClick={() => setShowTransfer(true)} className="vc"><ArrowLeftRight size={17}/>Chuyển</button>
+        <button onClick={() => setShowPayCredit(true)} className="vc"><CreditCard size={17}/>Trả thẻ</button>
+      </div></div>
 
       <PickMuc note={mucPick} list={mucList} onClose={() => setMucPick(null)} onSave={l => { saveMucList(l, 'Đã gán mục'); setMucPick(null) }}/>
       <TransactionForm isOpen={showAdd} onClose={() => setShowAdd(false)} onSave={handleSaveTx} cards={cards} reconLast={reconLast} accounts={accounts} mucList={mucList}
@@ -508,7 +506,7 @@ function SummaryView({ summary, onCatClick }) {
     <div className="space-y-2.5">{items.map(c => (
       <button key={c.category.id||'x'} className="w-full text-left active:bg-gray-50 rounded-lg p-1 -m-1" onClick={() => onCatClick(c.category.id)}>
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-base">{c.category.icon}</span>
+          <Bieu e={c.category.icon} size={22}/>
           <span className="text-xs font-medium text-gray-700 flex-1">{c.category.name}</span>
           <span className={`text-xs font-bold ${color}`}>{formatMoney(c[field])}</span>
           <span className="text-[10px] text-gray-400">({c.count})</span>
@@ -525,7 +523,7 @@ function SummaryView({ summary, onCatClick }) {
         <div className="space-y-2">
           {[{k:'cash',ic:'💵',l:'Tiền mặt',bg:'bg-amber-50'},{k:'transfer',ic:'🏦',l:'Chuyển khoản',bg:'bg-blue-50'},{k:'credit',ic:'💳',l:'Thẻ tín dụng',bg:'bg-purple-50'}].map(({k,ic,l,bg}) => (
             <div key={k} className={`flex items-center gap-3 ${bg} rounded-lg px-3 py-2.5`}>
-              <span className="text-lg">{ic}</span>
+              <Bieu e={ic} size={25}/>
               <span className="text-xs font-medium text-gray-700 flex-1">{l}</span>
               <div className="text-right">
                 {k!=='credit' && <><span className="text-xs text-green-600">+{formatMoney(m[k].income)}</span><span className="text-xs text-gray-400 mx-1">/</span></>}
@@ -538,7 +536,7 @@ function SummaryView({ summary, onCatClick }) {
       </div>
       {exp.length>0 && <div className="bg-white rounded-xl p-4 shadow-sm"><h3 className="text-sm font-bold text-gray-700 mb-3">💸 Chi tiêu theo danh mục</h3>{renderList(exp,'expense',maxE,'text-red-600')}</div>}
       {inc.length>0 && <div className="bg-white rounded-xl p-4 shadow-sm"><h3 className="text-sm font-bold text-gray-700 mb-3">💰 Thu nhập theo danh mục</h3>{renderList(inc,'income',maxI,'text-green-600')}</div>}
-      {exp.length===0 && inc.length===0 && <div className="bg-white rounded-xl p-8 text-center"><div className="text-4xl mb-2">📊</div><p className="text-gray-500 text-sm">Chưa có dữ liệu tháng này</p></div>}
+      {exp.length===0 && inc.length===0 && <div className="bg-white rounded-xl p-8 text-center"><Bieu k="xu" size={60} className="mx-auto mb-2"/><p className="text-gray-500 text-sm">Chưa có dữ liệu tháng này</p></div>}
     </div>
   )
 }
@@ -645,7 +643,7 @@ function TransactionForm({ isOpen, onClose, onSave, categories, type, editingTx,
             <div className="grid grid-cols-4 gap-2">{filteredCats.map(c => (
               <button key={c.id} onClick={() => setCategoryId(c.id)}
                 className={`flex flex-col items-center gap-1 p-2.5 rounded-xl border-2 active:scale-95 ${categoryId===c.id?'border-green-500 bg-green-50':'border-transparent bg-gray-50'}`}>
-                <span className="text-xl">{c.icon}</span>
+                <Bieu e={c.icon} size={30}/>
                 <span className="text-[10px] font-medium text-gray-600 truncate w-full text-center">{c.name}</span>
               </button>
             ))}</div>

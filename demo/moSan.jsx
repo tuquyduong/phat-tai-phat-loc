@@ -5,8 +5,10 @@ const nut = chu => () => [...document.querySelectorAll('button')].find(b => b.te
 export function MemoGiu({ children }) {
   useEffect(() => { (async () => {
     const dich = location.hash.slice(1)
-    if (dich === 'home') return
-    await bam(nut('Tứ Quý Đường · Báo cáo'))
+    if (!dich || dich === 'home') return
+    const tab = { chitieu: 'expenses', lab: 'lab', trangsuc: 'jewelry', viec: 'viec' }[dich]
+    if (tab) return bam(() => document.querySelector(`.nut-tab[data-k=${tab}]`))
+    await bam(() => [...document.querySelectorAll('.o')].find(b => b.textContent.includes('Tứ Quý')))
     if (dich === 'thang') await bam(nut('Theo tháng'))
     if (dich === 'chi') await bam(nut('Chi phí'))
     if (dich === 'tm') await bam(nut('Tiền mặt'))

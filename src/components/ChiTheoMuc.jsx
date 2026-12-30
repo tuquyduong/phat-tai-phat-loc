@@ -32,6 +32,7 @@ export function PickMuc({ note, list, onClose, onSave }) {
   const cands = list.filter(m => inMuc(m, note))
   return (
     <Modal isOpen onClose={onClose} title="Ghi chú này thuộc mục nào?">
+      <div className="px-4 pt-1 pb-6">
       <p className="text-sm text-gray-600 mb-3">“{note}”</p>
       <div className="space-y-2">
         {(cands.length ? cands : list).map(m => (
@@ -40,6 +41,7 @@ export function PickMuc({ note, list, onClose, onSave }) {
             <span className="text-xl">{m.e}</span><span className="font-semibold">{m.n}</span></button>))}
       </div>
       <p className="text-xs text-gray-500 mt-3">Các lần sau ghi đúng nội dung này sẽ tự vào mục đã chọn. Giao dịch không bị sửa.</p>
+      </div>
     </Modal>)
 }
 
@@ -89,6 +91,7 @@ export function MucEdit({ item, list, rows, onClose, onSave }) {
   }
   return (
     <Modal isOpen onClose={onClose} title={isNew ? 'Mục mới' : 'Sửa mục'}>
+      <div className="px-4 pt-1 pb-6">
       <input value={d.n} onChange={e => setD({ ...d, n: e.target.value })} placeholder="Tên mục, ví dụ: Cà phê"
         className="w-full px-4 py-3 border border-gray-200 rounded-xl text-base"/>
       <EmojiPick value={d.e} onChange={e => setD({ ...d, e })}/>
@@ -108,6 +111,7 @@ export function MucEdit({ item, list, rows, onClose, onSave }) {
       <button onClick={save} className="w-full mt-4 py-3 rounded-xl bg-purple-600 text-white font-semibold">Lưu</button>
       {!isNew && <button onClick={() => { if (confirm(`Xoá mục “${d.n}”? Giao dịch không bị ảnh hưởng.`)) onSave(list.filter(m => m.k !== d.k)) }}
         className="w-full mt-2 py-3 rounded-xl bg-red-50 text-red-600 font-medium">Xoá mục</button>}
+      </div>
     </Modal>)
 }
 
@@ -117,7 +121,7 @@ function MucDetail({ m, list, rows, months, cur, setCur, onBack, onEdit, onEditT
   const L = rows.filter(r => r.date.startsWith(months[cur]) && inMuc(m, r.note))
   return (
     <div className="fixed inset-0 z-50 bg-gray-50 overflow-y-auto pb-24">
-      <div className="bg-white border-b sticky top-0 z-10 px-2 py-2 flex items-center gap-1">
+      <div className="dau-man bg-white border-b sticky top-0 z-10 px-2 py-2 flex items-center gap-1">
         <button onClick={onBack} className="p-2 text-purple-600" aria-label="Quay lại"><ChevronLeft size={24}/></button>
         <h2 className="flex-1 text-lg font-bold truncate">{m.e} {m.n}</h2>
         <button onClick={onEdit} className="p-2.5 rounded-full bg-gray-100" aria-label="Sửa mục"><Pencil size={16}/></button>

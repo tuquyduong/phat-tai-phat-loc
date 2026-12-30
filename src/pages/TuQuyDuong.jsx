@@ -1,6 +1,7 @@
 // Tứ Quý Đường · Báo cáo — xem từng ngày hoặc cả tháng: doanh thu − chi phí = còn lại, và tiền khách đang nạp.
 // Màn chỉ HIỆN. Mọi phép tính ở lib/tqd.js; đọc / ghi dữ liệu ở lib/tqdNguon.js.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import Bieu from '../components/shared/Bieu'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useToast } from '../components/Toast'
 import { baoCao, dangGiu, hangCho, congNgay, soNgayThang, donViHien, khoTrongKy, dungTungNgay, coDinhCua, homNayVN, gioVN, LOAI, DUNG } from '../lib/tqd'
@@ -242,7 +243,7 @@ function MotNL({ x, n, bq, denGi, dau, tungNgay, moGia }) {
     <Dong ten={dau} so={l(x.dau)} />
     <Dong ten="Nhập thêm" so={'+ ' + l(x.nhap)} />
     {Object.entries(DUNG).filter(([k]) => x[k]).map(([k, t]) => <Dong key={k} ten={t} so={tr(x[k])} phuSo={bq == null ? null : tien(x[k] * bq)} />)}
-    {x.xuat_chi_mai > 0 && <Dong ten="Xuất sang Chi Mai" phu="Không tính vào chi phí quán" so={'− ' + l(x.xuat_chi_mai)} />}
+    {x.xuat_chi_mai > 0 && <Dong ten="Xuất sang Linh Mai" phu="Không tính vào chi phí quán" so={'− ' + l(x.xuat_chi_mai)} />}
     <Dong ten="Còn trong kho" dam so={l(x.con)} mau={x.con < 0 ? 'text-red-600' : ''} />
     {x.con < 0 && <p className="text-xs text-red-700">Kho đang âm: có lần nhập chưa ghi vào POS, hoặc cần kiểm kê.</p>}
     <TieuDe>Tiền</TieuDe>
@@ -404,7 +405,7 @@ export default function TuQuyDuong({ onBack }) {
 
   return (
     <div className="pb-6">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto pl-1 pr-3 py-2 flex items-center gap-1">
           <button onClick={onBack} aria-label="Về Home" className="w-10 h-11 flex items-center justify-center text-gray-500"><ChevronLeft size={24} /></button>
           <div className="flex-1 min-w-0">
@@ -429,7 +430,7 @@ export default function TuQuyDuong({ onBack }) {
 
         {loi && <div role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-800 rounded-xl px-3 py-2.5 text-sm"><b>Chưa lấy được số mới.</b> {loi}{dl?.layLuc && ` Số đang hiện vẫn là số lúc ${dl.layLuc}.`}</div>}
         {dl && !dl.layLuc ? <p className="text-center text-gray-500 py-16 text-sm">Chưa có số nào. Bấm <b>Lấy số</b> ở góc trên.</p> : !R ? !loi && <p className="text-center text-gray-400 py-16 text-sm">Đang mở báo cáo…</p> : <>
-          <The className="!py-3">
+          <The className="the-chinh !py-3">
             <p className="text-xs text-gray-500">Còn lại sau chi phí</p>
             <p className={`text-[32px] leading-tight font-extrabold tracking-tight tabular-nums ${R.conLai < 0 ? 'text-red-600' : 'text-green-700'}`}>{tien(R.conLai)}</p>
             <div className="mt-1.5">
@@ -439,9 +440,9 @@ export default function TuQuyDuong({ onBack }) {
           </The>
 
           {!dl.coTien ? <p className="text-xs text-gray-500 px-1 pb-3">Tiền mặt và tiền trong tài khoản sẽ hiện ở đây khi POS gửi thêm số.</p> : <div className="grid grid-cols-2 gap-3 mb-3">
-            {[['tm', '💵 Tiền mặt', TM, 'phải có trong két'], ['tk', '🏦 Tài khoản', TK, 'hai tài khoản']].map(([k, t, x, phu]) => [k, t, x.tongDu, x.rong, x.tongDu != null ? phu : dl.moc.some(m => x.noi.some(h => h.ho === m.ho)) && den < homNay ? 'lúc đó chưa đối soát' : 'bấm để đối soát lần đầu']).map(([k, t, co, vao, phu]) => (
+            {[['tm', 'Tiền mặt', TM, 'phải có trong két'], ['tk', 'Tài khoản', TK, 'hai tài khoản']].map(([k, t, x, phu]) => [k, t, x.tongDu, x.rong, x.tongDu != null ? phu : dl.moc.some(m => x.noi.some(h => h.ho === m.ho)) && den < homNay ? 'lúc đó chưa đối soát' : 'bấm để đối soát lần đầu']).map(([k, t, co, vao, phu]) => (
               <button key={k} onClick={() => setMo({ loai: k })} className="text-left bg-white border border-gray-100 shadow-sm rounded-xl px-3.5 py-3 active:bg-gray-50">
-                <span className="block text-xs text-gray-600 font-semibold">{t}</span>
+                <Bieu k={k === 'tm' ? 'ket' : 'bank'} size={28} className="mb-1.5"/><span className="block text-xs text-gray-600 font-semibold">{t}</span>
                 <b className="block text-[17px] leading-snug text-gray-800 tabular-nums">{co == null ? 'chưa có' : tien(co)}</b>
                 <span className="block text-[11.5px] text-gray-500 leading-snug">{phu}</span>
                 <span className="block text-xs text-green-700 font-semibold mt-1 tabular-nums">{vao < 0 ? '−' : '+'} {nhom(vao)}đ {tu === den ? (tu === homNay ? 'hôm nay' : 'trong ngày') : kieu === 'thang' ? 'cả tháng' : 'trong kỳ'}</span>
@@ -471,7 +472,7 @@ export default function TuQuyDuong({ onBack }) {
           {canXem.length > 0 && <><TieuDe>Cần bạn xem</TieuDe><The>
             {canXem.map(x => (
               <button key={x.k} onClick={() => setMo(x.mo)} className="w-full flex items-center gap-3 py-2.5 border-t border-gray-100 first:border-t-0 text-left active:bg-gray-50">
-                <span className={`w-8 h-8 rounded-lg flex items-center justify-center flex-none ${x.nen}`}>{x.bt}</span>
+                <Bieu e={x.bt} size={28} className="flex-none"/>
                 <span className="flex-1 min-w-0 text-sm font-semibold text-gray-800">{x.ten}<span className="block text-xs text-gray-500 font-normal">{x.phu}</span></span>
                 <ChevronRight size={16} className="text-gray-300 flex-none" />
               </button>

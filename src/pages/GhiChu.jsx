@@ -314,7 +314,7 @@ export default function GhiChu({ me, onBack, openId, onOpened, onMakeTask, onSee
   const inBook = bookId !== undefined
   const curBook = inBook && books.find(b => b.id === bookId)
   const header = (
-    <div className="bg-white border-b border-gray-200 sticky top-0 z-10"><div className="max-w-2xl mx-auto flex items-center gap-1 px-2 py-2">
+    <div className="dau-man bg-white border-b border-gray-200 sticky top-0 z-10"><div className="max-w-2xl mx-auto flex items-center gap-1 px-2 py-2">
       <button onClick={() => inBook ? setBookId(undefined) : onBack()} className="w-10 h-10 text-2xl text-purple-600" aria-label="Quay lại">‹</button>
       <h2 className="flex-1 text-lg font-bold truncate">{inBook ? (curBook ? `${curBook.emoji} ${curBook.name}` : '📥 Chưa xếp sổ') : '📝 Ghi chú'}</h2>
       {curBook && curBook.owner === me && <button onClick={() => setBookEdit(curBook)} className="w-10 h-10 text-xl" aria-label="Sửa sổ">⋯</button>}

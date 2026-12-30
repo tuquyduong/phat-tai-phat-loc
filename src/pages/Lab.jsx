@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useToast } from '../components/Toast'
 import Modal from '../components/Modal'
+import Bieu from '../components/shared/Bieu'
 import { formatMoney, moneyFull, getLocalDateString, stripVN } from '../lib/helpers'
 import {
   getIngredients, createIngredient, updateIngredient, deleteIngredient, updateStock, getIngredient,
@@ -77,20 +78,19 @@ export default function Lab({ openTarget = null, onTargetDone } = {}) {
 
   return (
     <div className="pb-4">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <header className="dau-man bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">🧪 Lab Hub</h2>
+          <h2 className="text-lg font-bold text-gray-800"><Bieu k="lab" size={25}/>Lab Hub</h2>
           <div className="flex items-center gap-1">
 <button onClick={() => setShowCategoryMgr(true)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg" title="Cài đặt danh mục"><Settings size={18}/></button>
             <button onClick={loadData} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg"><RefreshCw size={18} className={loading?'animate-spin':''}/></button>
           </div>
         </div>
-        <div className="max-w-2xl mx-auto px-4 flex gap-1 pb-2">
+        <div className="hang-tab max-w-2xl mx-auto px-4 flex gap-1.5 pb-2.5">
           {tabs.map(t => (
             <button key={t.id} onClick={() => { setActiveTab(t.id); setSearch('') }}
-              className={`relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium flex-1 justify-center ${activeTab===t.id?'bg-purple-500 text-white shadow-md':'bg-gray-100 text-gray-600'}`}>
-              {t.icon} {t.label}
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeTab===t.id?'bg-white/20':'bg-gray-200'}`}>{t.count}</span>
+              className={`relative flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg text-xs font-medium flex-1 justify-center whitespace-nowrap ${activeTab===t.id?'bg-purple-500 text-white shadow-md':'bg-gray-100 text-gray-600'}`}>
+              <span className="flex items-center gap-1">{t.icon}<b className="font-semibold tabular-nums">{t.count}</b></span>{t.label}
               {t.alert>0 && <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">{t.alert}</span>}
             </button>
           ))}
@@ -453,7 +453,7 @@ function FormulasTab({ formulas, notes = [], ingredients, labCategories, search,
 
       {totalFiltered===0 ? (
         <div className="bg-white rounded-xl p-8 text-center">
-          <div className="text-4xl mb-2">🧪</div>
+          <Bieu k="lab" size={60} className="mx-auto mb-2"/>
           <p className="text-gray-500 text-sm">{search?'Không tìm thấy':'Chưa có công thức nào'}</p>
           <button onClick={() => { setEditingFormula(null); setShowForm(true) }} className="mt-3 text-purple-600 font-medium text-sm">+ Tạo công thức đầu tiên</button>
         </div>
@@ -1315,7 +1315,7 @@ function BatchesTab({ batches, formulas, ingredients, search, setSearch, onRefre
       )}
       {view === 'list' && (filtered.length===0 ? (
         <div className="bg-white rounded-xl p-8 text-center">
-          <div className="text-4xl mb-2">🧪</div>
+          <Bieu k="lab" size={60} className="mx-auto mb-2"/>
           <p className="text-gray-500 text-sm">
             {search ? 'Không tìm thấy' : batches.length > 0 ? 'Không có lô nào trong khoảng thời gian này' : 'Chưa có lô nào'}
           </p>
@@ -1601,7 +1601,7 @@ function IngredientsTab({ ingredients, search, setSearch, onRefresh, toast, focu
                         className={`px-2 py-1 rounded-lg text-xs font-bold
                           ${level === 'out'  ? 'bg-red-50 text-red-600 border border-red-200'
                           : level === 'warn' ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                             : 'bg-green-50 text-green-700 border border-green-200'}`}>
+                                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
                         {formatStock(i.stock_qty, i.unit)} {i.unit}
                       </button>
                     )}

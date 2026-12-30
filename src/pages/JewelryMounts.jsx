@@ -76,7 +76,7 @@ export default function MountsTab({ toast }) {
     const est = estimateMount(detail, gold)
     return (
       <div>
-        <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="flex items-center gap-3 px-4 py-3 dau-man bg-white border-b border-gray-200 sticky top-0 z-10">
           <button onClick={() => setDetail(null)} className="p-1 -ml-1 text-purple-600">
             <ChevronLeft size={22}/>
           </button>
