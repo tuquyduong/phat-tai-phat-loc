@@ -19,7 +19,7 @@ export default function BottomTabs({ activeTab, onTabChange, activeModules = [] 
   )
 
   return (
-    <nav className="thanh-tab fixed bottom-0 left-0 right-0 z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+    <nav className="thanh-tab fixed bottom-0 left-0 right-0 z-50">
       <div className="flex justify-around items-stretch max-w-2xl mx-auto px-1">
         {visibleTabs.map(tab => {
           const isActive = activeTab === tab.id

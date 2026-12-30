@@ -250,7 +250,7 @@ export default function NoteEditor({ doc, editable, me, names, autoFocus, onChan
     {editable && top && (focused || pal) && <div style={{ height: pal ? 112 : 58 }} aria-hidden/>}
     <EditorContent editor={editor} className={'note-ed' + (editable ? '' : ' ro')}/>
     <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={pickImage}/>
-    {editable && (focused || pal) && <div className={'note-bar' + (top ? ' top' : '')} style={top ? { top: y } : { bottom: y }}
+    {editable && (focused || pal) && <div className={'note-bar' + (top ? ' top' : '')} style={top ? { top: y } : { bottom: y, ...(y > 0 && { paddingBottom: 7 }) }}
       onPointerDown={() => { barTouch.current = Date.now() }} onTouchStart={() => { barTouch.current = Date.now() }}>
       {pal && <div className="note-pal">
         {pal === 'hl' ? <>{MARKS.map(([col, n]) => <button key={col} type="button" className="nc" onMouseDown={e => e.preventDefault()} aria-label={'Tô ' + n}
