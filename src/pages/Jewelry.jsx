@@ -160,7 +160,7 @@ export default function Jewelry({ openTarget = null, onTargetDone } = {}) {
 
   return (
     <div className="min-h-screen bg-gray-50"
-      style={{ paddingBottom: 'calc(4rem + env(safe-area-inset-bottom,0px))' }}>
+      style={{ paddingBottom: '4rem' }}>
 
       {/* Topbar */}
       <div className="dau-man sticky top-0 z-30 bg-white border-b border-gray-200">
