@@ -6,7 +6,7 @@ const thang = goc => Object.fromEntries(NAC.map((n, i) => [n, W[i] >= 0 ? tron(h
 const ds = a => Object.fromEntries(NAC.map((n, i) => [n, h(a[i])]))
 const khoi = (chon, nhom) => `${chon}{${Object.entries(nhom).flatMap(([t, s]) => Object.entries(s).map(([n, v]) => `--${t}-${n}:${v.join(' ')}`)).join(';')}}\n`
 const PA = {
-  phan: { n: ds(['#fff9f5', '#fcefe8', '#f5e1d8', '#e5c9be', '#96766c', '#7f6158', '#6b4e46', '#573d37', '#46302b', '#38241f']), p: thang('#c4504a'), g: thang('#33805c'), b: thang('#8a6420'), r: thang('#c4483f'), v: thang('#8f6416'), k: thang('#b34a68') },
+  do: { n: ds(['#f6f5f4', '#efedeb', '#e4e0dd', '#cdc7c3', '#7d7572', '#67605d', '#4d4745', '#393432', '#262221', '#171414']), p: thang('#a90f26'), g: thang('#1f7a4d'), b: thang('#7a5a1c'), r: thang('#b3202c'), v: thang('#8a5f0e'), k: thang('#a63d5c') },
 }
 let o = '/* Sinh từ mau.mjs, đừng sửa tay */\n' + Object.entries(PA).map(([k, v]) => khoi(':root', v)).join('')
 writeFileSync(new URL('./mau.css', import.meta.url), o)

@@ -1,4 +1,4 @@
-// Biểu tượng nổi khối đỏ vàng (vẽ bằng Google Flow). Bieu k="lab" theo tên · Bieu e="🍜" theo emoji đang lưu trong dữ liệu
+// Biểu tượng đặc hai màu đỏ vàng, một bộ thống nhất. Bieu k="lab" theo tên · Bieu e="🍜" theo emoji đang lưu trong dữ liệu
 import { HINH, bo, co, kieu } from '../../bieu/bang'
 export default function Bieu({ k, e, size = 28, className = '' }) {
   const ten = k || HINH[bo(e)]

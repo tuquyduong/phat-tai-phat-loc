@@ -508,13 +508,13 @@ export default function Home({ onNavigate, activeModules, email }) {
       <div className="tam max-w-2xl mx-auto">
         <div className="luoi">
           {visibleModules.map(m => (
-            <button key={m.id} onClick={() => onNavigate(m.id)} className="o"><span className="o-hinh"><Bieu k={m.id} size={42} /></span><span>{m.label}</span></button>
+            <button key={m.id} onClick={() => onNavigate(m.id)} className="o"><span className="o-hinh"><Bieu k={m.id} size={32} /></span><span>{m.label}</span></button>
           ))}
         </div>
 
         {quan && <button className="the" onClick={() => onNavigate('tqd')}>
           <span className="the-dau"><b>Quán hôm nay</b><span>Số lúc {quan.layLuc}</span><ChevronRight size={16} /></span>
-          <span className="quan"><Bieu k="tqd" size={54} /><span><small>Còn lại sau chi phí</small><strong>{d_(quan.conLai)}</strong></span></span>
+          <span className="quan"><Bieu k="tqd" size={30} /><span><small>Còn lại sau chi phí</small><strong>{d_(quan.conLai)}</strong></span></span>
           <span className="hai-so"><span><small>Doanh thu</small><b>{d_(quan.doanhThu)}</b></span><span><small>Chi phí</small><b>{d_(quan.chiPhi)}</b></span></span>
         </button>}
 
@@ -523,7 +523,7 @@ export default function Home({ onNavigate, activeModules, email }) {
           {viecNay.ds.map(x => <span className="viec-d" key={x.t.id}><i className={x.tre ? 'tre' : ''} />{x.t.title}<em>{x.tre ? 'Quá hạn' : 'Hôm nay'}</em></span>)}
         </button>}
 
-        <button className="the he-nut" onClick={() => setMoHe(!moHe)} aria-expanded={moHe}><Bieu k="ket" size={30} /><span><b>Cài đặt và sao lưu</b><small>Mật khẩu, dung lượng, tải dữ liệu về máy</small></span><ChevronIcon open={moHe} /></button>
+        <button className="the he-nut" onClick={() => setMoHe(!moHe)} aria-expanded={moHe}><Bieu k="ket" size={26} /><span><b>Cài đặt và sao lưu</b><small>Mật khẩu, dung lượng, tải dữ liệu về máy</small></span><ChevronIcon open={moHe} /></button>
       </div>
 
       {/* ============================================ */}
@@ -708,7 +708,7 @@ export default function Home({ onNavigate, activeModules, email }) {
 
       {/* Version */}
       <div className="max-w-2xl mx-auto px-4 mt-4 text-center">
-        <p className="text-xs text-gray-400">Chi Mai v2.4 · Phát Tài Phát Lộc<br />Hình minh hoạ vẽ bằng AI (Google Flow)</p>
+        <p className="text-xs text-gray-400">Chi Mai v2.4 · Phát Tài Phát Lộc<br />Hình màn mở vẽ bằng AI (Google Flow)<br />Biểu tượng: Phosphor, IconPark, Font Awesome, Streamline, Solar</p>
       </div>
     </div>
   )
