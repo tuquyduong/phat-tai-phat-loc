@@ -21,7 +21,7 @@ no:p('M116 112C84 70 48 56 28 68c-14 10-14 88 0 98 20 12 56-6 88-38z',A)+p('M140
 may_quay:r(28,40,168,184,20,A)+r(48,76,128,64,8,'#fff')+[72,112,152].map(x=>c(x,108,13,G)).join('')+r(72,168,80,24,8,G)+s('M196 140h20V72',14,A)+c(216,58,18,G),
 den_long:s('M128 16v24',12,G)+r(88,36,80,20,8,G)+p('M128 56c60 0 88 28 88 64s-28 64-88 64-88-28-88-64 28-64 88-64z',A)+s('M128 60v120M92 64c-20 34-20 78 0 112M164 64c20 34 20 78 0 112',8,G)+r(88,184,80,18,8,G)+s('M112 206v32M128 206v36M144 206v32',8,A)});
 module.exports=(t,A,G)=>{const v=Object.fromEntries(B)[t];if(v==='X')return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${X(A,G)[t]}</svg>`;
- let[k,n]=v.includes(':')?v.split(':'):['ph',v];if('la thao_duoc co_4_la chau_cay'.split(' ').includes(t)&&A!=='#fff')A='#2f7a55';if(t==='hc_bac')A='#8b93a1';if(t==='hc_dong')A='#a9683a';
+ let[k,n]=v.includes(':')?v.split(':'):['ph',v];if(t==='hc_bac')A='#8b93a1';if(t==='hc_dong')A='#a9683a';
  if(k==='ph'){const d=get(D.ph,n+'-duotone'),f=get(D.ph,n+'-fill');return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${d.b.replace(/opacity=".2"/g,'').replace(/currentColor/g,G)}${f.b.replace(/currentColor/g,A)}</svg>`}
  const i=get(D[k],n);let b=i.b;const m=b.match(/<mask[^>]*>([\s\S]*?)<\/mask>/);
  if(m)b=m[1].replace(/#000/g,G).replace(/#fff/g,A).replace(/#555/g,A);b=b.replace(/currentColor/g,A).replace(/#fff\b/g,G);

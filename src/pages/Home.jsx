@@ -708,7 +708,7 @@ export default function Home({ onNavigate, activeModules, email }) {
 
       {/* Version */}
       <div className="max-w-2xl mx-auto px-4 mt-4 text-center">
-        <p className="text-xs text-gray-400">Chi Mai v2.4 · Phát Tài Phát Lộc<br />Hình màn mở vẽ bằng AI (Google Flow)<br />Biểu tượng: Phosphor, IconPark, Font Awesome, Streamline, Solar</p>
+        <p className="text-xs text-gray-400">Chi Mai v2.4 · Phát Tài Phát Lộc<br />Biểu tượng: Phosphor, IconPark, Font Awesome, Streamline, Solar</p>
       </div>
     </div>
   )
