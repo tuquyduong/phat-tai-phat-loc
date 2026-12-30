@@ -4,8 +4,8 @@
   "description": "Thu chi, Lab, trang sức, việc nhà và báo cáo quán",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#cc2231",
-  "theme_color": "#b91d2a",
+  "background_color": "#22804a",
+  "theme_color": "#1d7543",
   "orientation": "portrait-primary",
   "icons": [
     {

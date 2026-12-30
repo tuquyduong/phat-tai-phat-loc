@@ -1,4 +1,4 @@
-// Giao diện gốm men đỏ và bộ thay emoji bằng hình: hình đủ, màu đủ, dữ liệu không bị đổi, tên app là Linh Mai.
+// Giao diện gốm men Lục Tara và bộ thay emoji bằng hình: hình đủ, màu đủ, dữ liệu không bị đổi, tên app là Linh Mai.
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,6 +29,13 @@ describe('Màu và hình', () => {
     expect([...new Set(chon)].filter(e => !ve(<Bieu e={e} />).includes('background-image'))).toEqual([])
     expect(Object.values(HINH).filter(k => !co(k))).toEqual([])
     for (const k of ['home', 'expenses', 'lab', 'jewelry', 'viec']) expect(kieu(k, true).backgroundSize).toBe('100% 100%')
+  })
+  it('Thu xanh, Chi đỏ: nút Chi không ăn theo màu chính, nút Thu có', () => {
+    const luat = ten => css.split('\n').filter(d => d.split('{')[0].split(',').includes(ten) && /background:/.test(d)).map(d => d.match(/background:([^;}]*)/)[1])
+    expect(luat('.vc-chi').at(-1)).toMatch(/#bf3f4a/); expect(luat('.vc-thu').at(-1)).toContain('var(--nut)')
+    expect(luat('button.bg-red-500').at(-1)).toMatch(/#bf3f4a/)
+    expect(doc('src/pages/Expenses.jsx')).toContain("formType==='expense'?'bg-red-500':'bg-green-500'} text-white rounded-xl")
+    expect(doc('src/pages/Expenses.jsx')).not.toMatch(/return 'text-(indigo|purple)-600'/)   // chuyển tiền không được cùng màu xanh với tiền vào
   })
   it('không dùng color-mix (iPhone đời cũ hiện nút trong suốt)', () => expect(css).not.toContain('color-mix'))
 })

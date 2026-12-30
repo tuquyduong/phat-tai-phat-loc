@@ -1,4 +1,4 @@
-/* Giao diện app Linh Mai: gốm men đỏ (chủ quán chốt 30.12.2026). Nút, thẻ, biểu tượng bóng nổi như gốm tráng men; nền men trơn.
+/* Giao diện app Linh Mai: gốm men Lục Tara, xanh lá của ngài Tara (chủ quán chốt 30.12.2026 19:22; trước đó là men đỏ). Nút, thẻ, biểu tượng bóng nổi như gốm tráng men; nền men trơn.
    Màu ở mau.css. Biểu tượng: src/bieu/. Hình dựng bằng scripts/gom/. Nạp SAU index.css. */
 @font-face{font-family:'CM Icon';src:url(../bieu/chimai-icon.woff2) format('woff2');unicode-range:U+E000-F8FF}
 :root{--bong-sm:0 1px 1px rgb(var(--n-900)/.03),0 10px 28px -16px rgb(var(--n-900)/.22);--bong-md:0 6px 14px -8px rgb(var(--p-700)/.6);--bong-lg:0 14px 30px -12px rgb(var(--n-900)/.4)}
@@ -248,7 +248,7 @@ button.w-12.rounded-full:not(.fixed).bg-purple-600,[role=switch].w-12.bg-purple-
 .mo-vach::after{background:var(--phu)}
 .vao form{border:0!important;border-radius:22px}
 .vao button[type=submit]{background:var(--nut)!important;color:#fff!important;border-radius:14px}
-:root{--canh:url(./gom/do_dau.webp);--canh-the:url(./gom/do_the.webp);--canh-mo:url(./gom/do_mo.webp);--bong:url(./gom/mai_vang.webp);--troi:#cc2231;--chu-hd:#fff;--chu-hd2:#ffeceb;--do:#b91d2a;--do2:#e2434d;--do3:#82101c;--phu:#f5b52a;--chu-phu:#4a2f00;--n-50:253 246 245;--n-100:247 235 233;--n-200:235 215 212;--p-50:253 238 238;--p-100:250 213 214}
+:root{--canh:url(./gom/nen_dau.webp);--canh-the:url(./gom/nen_the.webp);--canh-mo:url(./gom/nen_mo.webp);--bong:url(./gom/mai_vang.webp);--troi:#22804a;--chu-hd:#fff;--chu-hd2:#eafaf0;--do:#1d7543;--do2:#4aa873;--do3:#155f35;--phu:#f5b52a}
 :root{--bo-the:20px;--men:inset 0 1.5px 1px rgb(255 255 255/.6),inset 0 9px 9px -7px rgb(255 255 255/.55),inset 0 -4px 6px -1px rgb(0 0 0/.24);--su:inset 0 1.5px 0 #fff,inset 0 -3px 5px -2px rgb(var(--n-400)/.28);--bong-the:0 12px 22px -16px rgb(var(--n-800)/.5);--nut:linear-gradient(180deg,var(--do2),var(--do) 46%,var(--do3))}
 .hd{background:var(--troi)}
 .hd::after{background:var(--canh) right top/cover no-repeat}
@@ -265,10 +265,11 @@ button.w-12.rounded-full:not(.fixed).bg-purple-600,[role=switch].w-12.bg-purple-
 .o[data-k=tqd] .bieu{background-image:url(./gom/o_tqd.webp)!important}
 .quan>.bieu{background-image:url(./gom/o_tqd.webp)!important;background-color:transparent;padding:0;width:52px!important;height:52px!important;margin:-3px -3px -3px -5px}
 .he-nut>.bieu{background-color:transparent}
-:is(button,span).bg-green-500,:is(button,span).bg-green-600,:is(button,span).bg-purple-500,:is(button,span).bg-purple-600,button.bg-emerald-600,button.bg-gray-800,button.bg-red-500,.dau-man :is(button,span):is(.bg-green-500,.bg-green-600,.bg-purple-500,.bg-purple-600,.bg-gray-800,.bg-emerald-600),.vc-chi,.loc-pt[aria-pressed=true]{background:var(--nut)!important;box-shadow:var(--men),0 5px 10px -6px var(--do3)!important;color:#fff!important}
+:is(button,span).bg-green-500,:is(button,span).bg-green-600,:is(button,span).bg-purple-500,:is(button,span).bg-purple-600,button.bg-emerald-600,button.bg-gray-800,button.bg-indigo-500,button.bg-blue-500,button.bg-blue-600,button.bg-blue-700,.dau-man :is(button,span):is(.bg-green-500,.bg-green-600,.bg-purple-500,.bg-purple-600,.bg-gray-800,.bg-emerald-600),.vc-thu,.loc-pt[aria-pressed=true]{background:var(--nut)!important;box-shadow:var(--men),0 5px 10px -6px var(--do3)!important;color:#fff!important}
+/* Thu xanh, Chi đỏ (chủ quán 30.12.2026 19:22): đỏ dịu, không rực. Nút xoá cũng dùng màu này */
+.vc-chi,button.bg-red-500,button.bg-red-600{background:linear-gradient(180deg,#d9727a,#bf3f4a 46%,#983039)!important;box-shadow:var(--men),0 5px 10px -6px rgb(110 25 35/.7)!important;color:#fff!important}
 .fixed.rounded-full.w-12,.rounded-full.w-14.bg-purple-600{background:var(--nut)!important;box-shadow:var(--men),0 12px 20px -8px var(--do3)!important;border-radius:19px}
 .vc{border-radius:15px;height:45px;border:0;background:linear-gradient(180deg,#fff,rgb(var(--n-100)));box-shadow:var(--su),0 0 0 1px rgb(var(--n-200)),0 4px 8px -6px rgb(var(--n-800)/.6)}
-.vc-thu{background:linear-gradient(180deg,#f7c559,var(--phu) 46%,#d39621)!important;box-shadow:var(--men),0 5px 10px -6px rgb(90 50 0/.7);color:var(--chu-phu)}
 button.font-medium.rounded-lg{border-radius:13px}
 button.font-medium.rounded-lg.bg-white,.loc-pt{border:0;background:linear-gradient(180deg,#fff,rgb(var(--n-100)));box-shadow:var(--su),0 0 0 1px rgb(var(--n-200))}
 .loc-dm span:not(.bieu){background:linear-gradient(180deg,#fff,rgb(var(--n-100)));box-shadow:var(--su),0 0 0 1px rgb(var(--n-200)),0 5px 9px -7px rgb(var(--n-800)/.6)}

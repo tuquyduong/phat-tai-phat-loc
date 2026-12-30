@@ -263,9 +263,7 @@ export default function Expenses() {
   const txColor = (tx) => {
     if(tx.type==='income') return 'text-green-600'
     if(tx.type==='expense') return 'text-red-600'
-    if(tx.type==='pay_credit') return 'text-purple-600'
-    if(tx.type==='adjust') return 'text-gray-600'
-    return 'text-indigo-600'
+    return 'text-gray-600'   // chuyển tiền, trả thẻ, điều chỉnh: không phải thu cũng không phải chi nên để màu trung tính
   }
   const txPrefix = (tx) => tx.type==='income'?'+':tx.type==='expense'?'-':tx.type==='adjust'&&Number(tx.amount)>0?'+':''
   const isSpecialTx = (tx) => tx.type==='transfer'||tx.type==='pay_credit'||tx.type==='adjust'
@@ -660,7 +658,7 @@ function TransactionForm({ isOpen, onClose, onSave, categories, type, editingTx,
         <div className="flex gap-2 pt-2">
           {onDelete && <button onClick={onDelete} className="px-4 py-3 text-red-500 hover:bg-red-50 rounded-xl"><Trash2 size={18}/></button>}
           <button onClick={onClose} className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium text-sm">Hủy</button>
-          <button onClick={handleSubmit} disabled={saving} className="flex-1 py-3 bg-green-500 text-white rounded-xl font-bold text-sm shadow-md disabled:opacity-50 active:scale-98">{saving?'...':(editingTx?'Cập nhật':'Thêm')}</button>
+          <button onClick={handleSubmit} disabled={saving} className={`flex-1 py-3 ${formType==='expense'?'bg-red-500':'bg-green-500'} text-white rounded-xl font-bold text-sm shadow-md disabled:opacity-50 active:scale-98`}>{saving?'...':(editingTx?'Cập nhật':'Thêm')}</button>
         </div>
       </div>
     </Modal>
@@ -1308,7 +1306,7 @@ function SourceChips({ accounts, value, onChange, cash = true, exclude, balances
       {opts.filter(o => o.id !== exclude).map(o => (
         <button key={o.id} onClick={() => onChange(o.id)} aria-pressed={value === o.id}
           className={`px-3 py-2 rounded-xl text-xs font-bold border-2 text-left ${value === o.id ? 'text-white' : 'bg-white text-gray-600 border-gray-200'}`}
-          style={value === o.id ? { background: o.color || '#4F46E5', borderColor: o.color || '#4F46E5' } : {}}>
+          style={value === o.id ? { background: o.color || 'rgb(var(--p-600))', borderColor: o.color || 'rgb(var(--p-600))' } : {}}>
           {o.label}{o.bal !== undefined && <span className={`block text-[10px] font-medium ${value === o.id ? 'text-white/80' : 'text-gray-400'}`}>{formatMoney(Math.round(o.bal))}</span>}
         </button>))}
     </div>
