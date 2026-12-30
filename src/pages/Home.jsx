@@ -109,7 +109,7 @@ async function downloadImagesZip(onProgress) {
   }
   await Promise.all([worker(), worker(), worker(), worker()])
   zip.file('HUONG_DAN_KHOI_PHUC_ANH.txt',
-    'Ảnh sản phẩm Chi Mai — sao lưu ngày ' + new Date().toLocaleDateString('vi-VN') + '\n' +
+    'Ảnh sản phẩm Linh Mai — sao lưu ngày ' + new Date().toLocaleDateString('vi-VN') + '\n' +
     'Số ảnh: ' + (files.length - failed.length) + (failed.length ? ' (thiếu ' + failed.length + ': ' + failed.join(', ') + ')' : '') + '\n\n' +
     'Khôi phục: mở app → Home → Sao lưu dữ liệu → "Khôi phục ảnh từ file .zip" → chọn file này.\n' +
     'App chỉ thêm ảnh còn thiếu, ảnh đang có giữ nguyên.\n' +
@@ -497,7 +497,7 @@ export default function Home({ onNavigate, activeModules, email }) {
       {/* Đầu màn */}
       <div className="hd"><div className="hd-trong max-w-2xl mx-auto">
         <p className="hd-ngay">{ngayChu} · {am.day} tháng {am.month} âm lịch</p>
-        <h1 className="hd-ten">Chi Mai</h1>
+        <h1 className="hd-ten">Linh Mai</h1>
         {tien && <button className="hd-tien" onClick={() => onNavigate('expenses')}>
           <span className="hd-nhan">Tiền đang có</span>
           <b className="hd-so">{d_(tien.cash + tien.transfer)}</b>
@@ -708,7 +708,7 @@ export default function Home({ onNavigate, activeModules, email }) {
 
       {/* Version */}
       <div className="max-w-2xl mx-auto px-4 mt-4 text-center">
-        <p className="text-xs text-gray-400">Chi Mai v2.4 · Phát Tài Phát Lộc<br />Biểu tượng: Phosphor, IconPark, Font Awesome, Streamline, Solar</p>
+        <p className="text-xs text-gray-400">Linh Mai v2.4 · Phát Tài Phát Lộc<br />Biểu tượng: Phosphor, IconPark, Font Awesome, Streamline, Solar</p>
       </div>
     </div>
   )

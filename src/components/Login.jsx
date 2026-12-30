@@ -52,7 +52,7 @@ export default function Login() {
   }
 
   return (
-    <Shell title="Chi Mai" sub="Đăng nhập để tiếp tục">
+    <Shell title="Linh Mai" sub="Đăng nhập để tiếp tục">
       <form onSubmit={submit} className="bg-white rounded-2xl shadow-card p-6 space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Email hoặc tên đăng nhập</label>

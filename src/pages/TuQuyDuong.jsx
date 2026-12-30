@@ -243,7 +243,7 @@ function MotNL({ x, n, bq, denGi, dau, tungNgay, moGia }) {
     <Dong ten={dau} so={l(x.dau)} />
     <Dong ten="Nhập thêm" so={'+ ' + l(x.nhap)} />
     {Object.entries(DUNG).filter(([k]) => x[k]).map(([k, t]) => <Dong key={k} ten={t} so={tr(x[k])} phuSo={bq == null ? null : tien(x[k] * bq)} />)}
-    {x.xuat_chi_mai > 0 && <Dong ten="Xuất sang Chi Mai" phu="Không tính vào chi phí quán" so={'− ' + l(x.xuat_chi_mai)} />}
+    {x.xuat_chi_mai > 0 && <Dong ten="Xuất sang Linh Mai" phu="Không tính vào chi phí quán" so={'− ' + l(x.xuat_chi_mai)} />}
     <Dong ten="Còn trong kho" dam so={l(x.con)} mau={x.con < 0 ? 'text-red-600' : ''} />
     {x.con < 0 && <p className="text-xs text-red-700">Kho đang âm: có lần nhập chưa ghi vào POS, hoặc cần kiểm kê.</p>}
     <TieuDe>Tiền</TieuDe>

@@ -1,7 +1,7 @@
 {
-  "name": "Chi Mai - Phát Tài Phát Lộc",
-  "short_name": "Chi Mai",
-  "description": "Quản lý đơn hàng Chi Mai",
+  "name": "Linh Mai - Phát Tài Phát Lộc",
+  "short_name": "Linh Mai",
+  "description": "Quản lý đơn hàng Linh Mai",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -209,7 +209,7 @@ function AppContent() {
                 <Package className="text-white" size={20} />
               </div>
               <div className="text-left">
-                <h1 className="font-bold text-gray-800">Chi Mai - Phát Tài Phát Lộc</h1>
+                <h1 className="font-bold text-gray-800">Linh Mai - Phát Tài Phát Lộc</h1>
                 <p className="text-xs text-gray-400">
                   {pendingOrders.length} đơn đang xử lý
                 </p>
