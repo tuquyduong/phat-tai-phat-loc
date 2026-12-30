@@ -13,5 +13,5 @@ export const CHAM = { '🟢': '#2e7d4f', '🟡': '#d9a02a', '🟠': '#d2691e', '
 export const bo = e => String(e || '').replace(/\uFE0F/g, '')
 export const co = k => k in O || k in LOI
 /** Kiểu nền cho một hình: hình lớn dùng tệp riêng cho nét, hình nhỏ dùng tờ chung */
-export const kieu = (k, lon) => lon && LOI[k] ? { backgroundImage: `url(${LOI[k]})`, backgroundSize: '100% 100%' }
+export const kieu = (k, lon) => globalThis.__BIEU_THU?.[k] ? { backgroundImage: `url(${globalThis.__BIEU_THU[k]})`, backgroundSize: '100% 100%' } : lon && LOI[k] ? { backgroundImage: `url(${LOI[k]})`, backgroundSize: '100% 100%' }
   : { backgroundImage: `url(${toChung})`, backgroundSize: `${TO.cot * 100}% ${TO.hang * 100}%`, backgroundPosition: `${O[k] % TO.cot / (TO.cot - 1) * 100}% ${Math.floor(O[k] / TO.cot) / (TO.hang - 1) * 100}%` }

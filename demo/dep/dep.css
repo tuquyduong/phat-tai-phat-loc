@@ -259,3 +259,59 @@ svg path[opacity="0.2"],svg rect[opacity="0.2"],svg polygon[opacity="0.2"],svg c
 :is(.bg-green-50,.bg-red-50,.bg-amber-50,.bg-blue-50,.bg-purple-50,.bg-emerald-50,.bg-gray-50,.bg-orange-50,.bg-yellow-50).border{border-color:transparent}
 .rounded-full.border{border-color:transparent}
 .loc-pt[aria-pressed=true]{background:#fbe3e1;color:#a10d20}.loc-pt[aria-pressed=true] .bieu{background-color:transparent}
+
+/* ══ Bản 6: nhẹ nhàng, đáng yêu. Kem và hồng đào, bơ vàng, chữ nâu ấm, bo tròn mềm ══ */
+:root{--dao:#f79a90;--dao-nhat:#ffdcd5;--bo:#ffe5a3;--nut:#f9a89e;--chu-nut:#5b1f1d;--phang:linear-gradient(150deg,#ffe3d6,#ffcfc8 55%,#ffc2c0);--bo-lg:14px;--bo-xl:20px;--bo-2xl:26px;--bo-3xl:30px}
+body,button,input,select,textarea{font-family:'CM Icon','Nunito',sans-serif}
+body,.nen-app,.bg-gray-50.min-h-screen{background:rgb(var(--n-50));color:rgb(var(--n-800))}
+body{font-weight:600}.font-medium{font-weight:700}.font-semibold,.font-bold{font-weight:800}
+.dau-man{background:rgb(255 249 245/.92)!important}
+.dau-man :is(h1,h2){font-weight:800;color:rgb(var(--n-800))}
+.dau-man :is(button,span):is(.bg-green-500,.bg-green-600,.bg-purple-500,.bg-purple-600,.bg-gray-800,.bg-emerald-600){background:var(--nut)!important;color:var(--chu-nut)!important}
+/* thẻ lớn: hồng đào nhạt, chữ nâu đỏ, bông mai góc phải */
+.hd{background:url(./mai.svg) right -34px top -26px/190px no-repeat,var(--phang);height:258px}
+.hd-ten{color:#6d2a28;font-weight:800;font-size:29px}.hd-ngay,.hd-nhan,.hd-phu{color:#84463f;font-weight:700}.hd-so{color:#5b1f1d;font-weight:800}
+.tam{border-radius:32px 32px 0 0}
+:is(.the-tien,.the-chinh){background:url(./mai.svg) right -26px top -26px/132px no-repeat,var(--phang)!important;border-radius:28px!important;color:#6d2a28!important}
+:is(.the-tien,.the-chinh)>p,:is(.the-tien,.the-chinh)>p *{color:#84463f!important;opacity:1}
+.the-tien .text-2xl,.the-chinh p:nth-child(2){color:#5b1f1d!important;font-weight:800}
+.the-tien button{background:rgb(255 255 255/.72)!important;border-radius:18px!important}.the-tien button p{color:#84463f!important}.the-tien button p:last-child{color:#5b1f1d!important;font-weight:800}.the-tien button .bieu{background-color:transparent;width:30px!important;height:30px!important}
+.the-chinh>div{border-radius:22px}
+.the{border-radius:26px;padding:17px;box-shadow:0 8px 24px -18px rgb(190 110 95/.45)}
+.the-dau b,.quan strong{font-weight:800;color:rgb(var(--n-800))}.hai-so b,.he-nut b,.viec-d{font-weight:700}.viec-d i{border-color:#f0a59a}
+.o{font-weight:700}.o-hinh{width:64px;height:64px;border-radius:24px;box-shadow:0 8px 20px -14px rgb(190 110 95/.5)}
+/* nút */
+:is(button,span).bg-green-500,:is(button,span).bg-green-600,:is(button,span).bg-purple-500,:is(button,span).bg-purple-600,button.bg-emerald-600,button.bg-gray-800{background-color:var(--nut);color:var(--chu-nut)!important}
+.fixed.rounded-full.w-12,.rounded-full.w-14.bg-purple-600{background:var(--nut);color:var(--chu-nut);box-shadow:0 10px 20px -10px rgb(220 110 100/.7)}
+button.w-12.rounded-full:not(.fixed).bg-purple-600,[role=switch].w-12.bg-purple-600{background:#8fc7a6!important}
+.bt.khung{background-color:transparent;box-shadow:none}
+.bg-red-500,.bg-red-600{background-color:#ee7f76}
+/* thanh dưới */
+.thanh-tab{background:rgb(255 255 255/.95);box-shadow:0 -8px 24px -18px rgb(190 110 95/.5);border-radius:24px 24px 0 0}
+.nut-tab{font-weight:700;font-size:11px}.nut-tab .bieu{opacity:.55;filter:saturate(.55)!important}.nut-tab.dang-mo .bieu{opacity:1;filter:none!important;transform:translateY(-1px) scale(1.12)}.nut-tab.dang-mo{color:#b8443e;font-weight:800}
+/* Thu Chi */
+.thanh-viec{border-radius:24px;box-shadow:0 12px 28px -14px rgb(190 110 95/.55)}
+.vc{border-radius:18px;font-weight:800;font-size:13px;color:rgb(var(--n-700))}.vc-chi{background:var(--nut);color:var(--chu-nut)}.vc-thu{background:var(--bo);color:#5f4205}
+.loc-pt{font-weight:700;font-size:13px}.loc-pt[aria-pressed=true]{background:var(--dao-nhat);color:#8d322d}
+.loc-dm span:not(.bieu){border-radius:50%;width:52px;height:52px}.loc-dm button{font-weight:700}
+.loc-dm [aria-pressed=true]>span:not(.bieu){background:var(--dao-nhat)}
+/* Màn mở, đăng nhập: giữ bản chủ quán đã duyệt (CM19). Bản dễ thương chỉ bật khi thử (?m=de) */
+.mo-mai{display:none}.mo-de .mo-mai{display:block}.mo-de .mo .mo-hoa{display:none}
+.mo-de .mo{background:radial-gradient(90% 60% at 50% 38%,#fffaf2,#ffe4db 60%,#ffd0c9)!important;padding:0!important}
+.mo-de .mo-mai{width:148px;height:148px;animation:lac 2.4s ease-in-out infinite;transform-origin:50% 60%;filter:drop-shadow(0 12px 14px rgb(214 140 90/.28))}
+.mo-de .mo-ten{font-family:'Nunito',sans-serif;font-weight:800;font-size:44px;background:none;color:#b8443e;letter-spacing:-.02em}
+.mo-de .mo-chu{font-family:'Nunito',sans-serif;font-weight:700;color:#84463f}
+.mo-de .mo-vach{background:#fff;height:8px;border-radius:8px;width:132px}.mo-de .mo-vach::after{background:#ffd976;border-radius:8px}
+@keyframes lac{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.mo-mai{animation:none}}
+.mo-de .vao{background:radial-gradient(90% 60% at 50% 30%,#fffaf2,#ffe4db 60%,#ffd0c9)!important;padding-right:16px!important}
+.mo-de .vao .mo-hoa{background:url(./mai.svg) center/contain no-repeat;animation:none;filter:none}
+.mo-de .vao h1{font-family:'Nunito',sans-serif;font-weight:800;font-size:36px;background:none;color:#b8443e}.mo-de .vao .phu{color:#84463f}
+.mo-de .vao form{background:#fff;border:0;border-radius:28px;box-shadow:0 20px 44px -26px rgb(190 110 95/.7)}
+.mo-de .vao button[type=submit]{background:var(--nut);color:var(--chu-nut);box-shadow:none;border-radius:18px;font-weight:800}
+
+html:not(.mo-de) .vao{--nut:linear-gradient(180deg,#c21f2c,#8e0a1f)}html:not(.mo-de) .vao,html:not(.mo-de) .vao :is(button,input){font-family:'Be Vietnam Pro',sans-serif}
+/* chữ trên thẻ tiền: mọi dòng đều nâu đỏ, không còn chữ trắng */
+.the-tien :is(.text-gray-300,.text-gray-400,.text-amber-300,.text-blue-300,.text-green-300,.text-red-300,.text-white){color:#84463f!important}
+.the-tien>div:first-child>div+div b,.the-tien>div:first-child .font-bold:not(.text-2xl){color:#5b1f1d!important}
+.nut-tab .bieu{opacity:.8;filter:saturate(.75)!important}.nut-tab{color:rgb(var(--n-600))}
