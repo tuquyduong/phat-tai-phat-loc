@@ -1,4 +1,4 @@
-// Màu lấy từ biến ở src/giao_dien/mau.css (gốm men đỏ): đổi bảng màu ở đó là cả app đổi theo.
+// Màu lấy từ biến ở src/giao_dien/mau.css (gốm men Lục Tara): đổi bảng màu ở đó là cả app đổi theo.
 // Tên lớp cũ trong mã giữ nguyên: green / purple / blue của NÚT đều ra màu chính, green của CHỮ vẫn là xanh lục (tiền vào).
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

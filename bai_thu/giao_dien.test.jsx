@@ -1,4 +1,4 @@
-// Giao diện gốm men đỏ và bộ thay emoji bằng hình: hình đủ, màu đủ, dữ liệu không bị đổi, tên app là Linh Mai.
+// Giao diện gốm men Lục Tara và bộ thay emoji bằng hình: hình đủ, màu đủ, dữ liệu không bị đổi, tên app là Linh Mai.
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,6 +29,30 @@ describe('Màu và hình', () => {
     expect([...new Set(chon)].filter(e => !ve(<Bieu e={e} />).includes('background-image'))).toEqual([])
     expect(Object.values(HINH).filter(k => !co(k))).toEqual([])
     for (const k of ['home', 'expenses', 'lab', 'jewelry', 'viec']) expect(kieu(k, true).backgroundSize).toBe('100% 100%')
+  })
+  const luat = ten => css.split('\n').filter(d => d.split('{')[0].split(',').includes(ten) && /background:/.test(d)).map(d => d.match(/background:([^;}]*)/)[1])
+  const thuChi = doc('src/pages/Expenses.jsx')
+  it('Thu xanh, Chi đỏ: màu nút không bị quy tắc khác đè', () => {
+    for (const t of ['.vc-chi', 'button.bg-red-500', 'button.bg-red-600']) { expect(luat(t).at(-1)).toMatch(/#bf3f4a/); expect(luat(t).at(-1)).toContain('!important') }
+    expect(luat('.vc-thu').at(-1)).toBe('var(--nut)!important')
+  })
+  it('Thu xanh, Chi đỏ: đúng nút, đúng lớp', () => {
+    expect(thuChi).toMatch(/handleAddTx\('expense'\)} className="vc vc-chi">/); expect(thuChi).toMatch(/handleAddTx\('income'\)} className="vc vc-thu">/)
+    expect(thuChi).toMatch(/formType==='expense'\?'bg-red-500 text-white[^>]*>💸 Chi</); expect(thuChi).toMatch(/formType==='income'\?'bg-green-500 text-white[^>]*>💰 Thu</)
+    expect(thuChi).toContain("formType==='expense'?'bg-red-500':'bg-green-500'} text-white rounded-xl")
+  })
+  it('số tiền: vào xanh, ra đỏ, chuyển chỗ thì xám', () => {
+    const f = thuChi.match(/const txColor = \(tx\) => \{[\s\S]*?\n  \}/)[0]
+    const mau = new Function(`${f}; return txColor`)()
+    expect(['income', 'expense', 'transfer', 'pay_credit', 'adjust'].map(type => mau({ type }))).toEqual(['text-green-600', 'text-red-600', 'text-gray-600', 'text-gray-600', 'text-gray-600'])
+  })
+  it('màu chính là xanh lá, màu báo là đỏ, không sót men đỏ cũ', () => {
+    const bang = doc('src/giao_dien/mau.css'), so = k => bang.match(new RegExp(`--${k}:(\\d+) (\\d+) (\\d+)`)).slice(1).map(Number)
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), xanh = ([r, g, b]) => g > r && g > b, bien = k => hex(css.match(new RegExp(`--${k}:(#[0-9a-f]{6})`))[1])
+    for (const n of [400, 500, 600, 700, 800, 900]) { expect(xanh(so(`p-${n}`))).toBe(true); expect(so(`r-${n}`)[0]).toBeGreaterThan(so(`r-${n}`)[1] * 1.5) }
+    for (const k of ['do', 'do2', 'do3', 'troi']) expect(xanh(bien(k))).toBe(true)
+    const mf = JSON.parse(doc('public/manifest.json')), tc = doc('index.html').match(/theme-color" content="(#[0-9a-f]{6})/)[1]
+    for (const h of [mf.theme_color, mf.background_color, tc]) expect(xanh(hex(h))).toBe(true)
   })
   it('không dùng color-mix (iPhone đời cũ hiện nút trong suốt)', () => expect(css).not.toContain('color-mix'))
 })

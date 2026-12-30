@@ -2398,7 +2398,7 @@ function IntakeEditModal({ intake, item, onClose, onSaved, toast }) {
         {Number(qty) > 0 && Number(cost) > 0 && (
           <div className="px-3 py-2 bg-purple-50 rounded-xl flex justify-between text-xs">
             <span className="text-purple-700">Tiền hàng lần này</span>
-            <span className="font-bold text-purple-800">{moneyFull(Number(qty) * Number(cost))}</span>
+            <span className="font-bold text-gray-800">{moneyFull(Number(qty) * Number(cost))}</span>
           </div>
         )}
 

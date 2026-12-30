@@ -321,7 +321,7 @@ function FormulasTab({ formulas, notes = [], ingredients, labCategories, search,
                 )}
                 {ingCost>0 && <div className={`flex items-center justify-between text-sm font-bold
                   ${(weightTxt || otherTxt) ? 'pt-1' : 'pt-2 border-t border-gray-100'}`}>
-                  <span className="text-gray-700">NL</span><span className="text-purple-600">{moneyFull(ingCost)}</span></div>}
+                  <span className="text-gray-700">NL</span><span className="text-gray-800">{moneyFull(ingCost)}</span></div>}
               </div>
             ) : <p className="text-xs text-gray-400 italic">Chưa có nguyên liệu</p>}
 
@@ -337,14 +337,14 @@ function FormulasTab({ formulas, notes = [], ingredients, labCategories, search,
                 {totalCost>0 && (
                   <div className="flex items-center justify-between text-sm pt-1.5 border-t border-purple-200 font-bold">
                     <span className="text-gray-700">💰 Tổng giá vốn</span>
-                    <span className="text-purple-700">{moneyFull(totalCost)}</span>
+                    <span className="text-gray-800">{moneyFull(totalCost)}</span>
                   </div>
                 )}
                 {sellPrice>0 && (
                   <>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-600">🏷️ Giá bán</span>
-                      <span className="font-bold text-blue-600">{moneyFull(sellPrice)}</span>
+                      <span className="font-bold text-gray-800">{moneyFull(sellPrice)}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-600">📊 Lợi nhuận</span>
@@ -909,7 +909,7 @@ function BatchForm({ isOpen, onClose, formula, ingredients, toast, onSaved }) {
             <div className="flex items-center justify-between text-xs pt-1.5 border-t border-gray-200 font-bold">
               <span>Tổng khối lượng</span><span className="text-gray-800">{w}</span>
             </div>) : null })()}
-          {cost>0 && <div className="flex items-center justify-between text-xs font-bold"><span>Chi phí</span><span className="text-purple-600">{moneyFull(cost)}</span></div>}
+          {cost>0 && <div className="flex items-center justify-between text-xs font-bold"><span>Chi phí</span><span className="text-gray-800">{moneyFull(cost)}</span></div>}
         </div>
 
         <div><label className="text-xs text-gray-500 mb-1 block">Ghi chú</label>
@@ -1084,7 +1084,7 @@ function QuickBatchForm({ isOpen, onClose, ingredients, toast, onSaved }) {
             })}
             {cost > 0 && (
               <div className="flex justify-between text-xs font-bold pt-1.5 border-t border-gray-200">
-                <span>Chi phí</span><span className="text-purple-600">{moneyFull(cost)}</span>
+                <span>Chi phí</span><span className="text-gray-800">{moneyFull(cost)}</span>
               </div>
             )}
           </div>
@@ -1275,7 +1275,7 @@ function BatchesTab({ batches, formulas, ingredients, search, setSearch, onRefre
             {filtered.length} lô{view === 'summary' ? ` · ${summary.length} loại` : ''}
           </span>
           {tong.weightTxt && <span className="font-semibold text-gray-700">{tong.weightTxt}</span>}
-          {tong.cost > 0 && <span className="font-semibold text-purple-600 ml-auto">{formatMoney(tong.cost)}</span>}
+          {tong.cost > 0 && <span className="font-semibold text-gray-800 ml-auto">{formatMoney(tong.cost)}</span>}
         </div>
       )}
 
