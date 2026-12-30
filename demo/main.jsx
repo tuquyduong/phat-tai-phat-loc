@@ -9,6 +9,7 @@ import '@fontsource/be-vietnam-pro/700.css'
 import '../src/index.css'
 import '../src/giao_dien/mau.css'
 import '../src/giao_dien/giao_dien.css'
+import './mau_thu.css'
 import Login from '../src/components/Login.jsx'
 import { MemoGiu } from './moSan'
 
