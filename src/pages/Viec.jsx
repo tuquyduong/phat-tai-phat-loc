@@ -593,11 +593,11 @@ function Calendar({ month, setMonth, today, tasks, cfg, onOpen, marks = {}, show
               aria-label={`Ngày ${d.getDate()}, ${L.day} tháng ${L.month} âm${trai ? ', ngày trai' : ''}${showHair && hairOf(iso)?.good ? ', ngày tốt cắt tóc' : ''}${open ? `, ${open} việc` : ''}${marks[iso] ? ', có mốc Trang sức/Lab' : ''}${etaDays.has(iso) ? ', có hàng đặt đang về' : ''}${flags[iso] ? ', có hạn kế hoạch' : ''}${cycMarks[iso] ? ', có mốc chu kỳ thuốc' : ''}`}>
               <span className={`text-base font-semibold leading-none ${isToday ? 'bg-purple-600 text-white w-7 h-7 rounded-full flex items-center justify-center' : d.getDay() === 0 ? 'text-red-600' : 'text-gray-900'}`}>{d.getDate()}</span>
               <span className={`text-[11px] leading-tight mt-0.5 ${trai ? 'text-emerald-700 font-semibold' : L.day === 1 || L.day === 15 ? 'text-orange-700 font-semibold' : 'text-orange-700'}`}>{lunarLabel(L)}</span>
-              {showHair && hairOf(iso)?.good && <span className="absolute bottom-0.5 right-1 text-[10px] leading-none font-bold text-red-600" aria-hidden="true">✂</span>}
-              {(marks[iso]?.jewelry || marks[iso]?.lab) && <span className="absolute top-0.5 left-1 text-[9px] leading-none" aria-hidden="true">{marks[iso].jewelry ? '💎' : ''}{marks[iso].lab ? '🧪' : ''}</span>}
+              {showHair && hairOf(iso)?.good && <span className="absolute bottom-0.5 right-0 text-[10px] leading-none font-bold text-red-600" aria-hidden="true">✂</span>}
+              {(marks[iso]?.jewelry || marks[iso]?.lab) && <span className="lich-moc absolute top-1 left-[3px] flex flex-col gap-px leading-none" aria-hidden="true">{marks[iso].jewelry ? '💎' : ''}{marks[iso].lab ? '🧪' : ''}</span>}
               {etaDays.has(iso) && <span className="absolute top-0.5 right-1 text-[10px] leading-none" aria-hidden="true">📦</span>}
               {(flags[iso] || cycMarks[iso]) && <span className="absolute bottom-0.5 left-1 text-[10px] leading-none" aria-hidden="true">{flags[iso] ? '🏁' : '💊'}</span>}
-              {mark && <i className={`absolute top-1 ${etaDays.has(iso) ? 'right-4' : 'right-1'} ${open > 1 ? 'min-w-[15px] h-[15px] px-0.5 text-[9px] leading-[15px] text-white not-italic' : 'w-2 h-2'} rounded-full ${mark}`}>{open > 1 ? open : ''}</i>}
+              {mark && <i className={`absolute top-1 ${etaDays.has(iso) ? 'right-4' : open > 1 ? 'right-0' : 'right-1'} ${open > 1 ? 'min-w-[15px] h-[15px] px-0.5 text-[9px] leading-[15px] text-white not-italic' : 'w-2 h-2'} rounded-full ${mark}`}>{open > 1 ? open : ''}</i>}
             </button>
           )
         })}

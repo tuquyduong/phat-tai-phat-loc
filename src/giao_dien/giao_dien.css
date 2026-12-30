@@ -110,7 +110,7 @@ button.text-\[10px\]{font-size:11px;font-weight:500;padding:1px 8px 1px 6px}
 .dau-man h2:has(.bieu),.dau-man h1:has(.bieu){gap:8px}
 .dau-man .py-3{padding-top:9px;padding-bottom:9px}
 .he-nut b{font-size:14px}
-.nut-tab{font-size:10.5px;gap:2px;padding:7px 2px 7px}
+.nut-tab{font-size:10.5px;gap:2px;padding:7px 2px 0}
 .the-tien{padding:15px 14px 12px!important}
 .the-chinh p:nth-child(2){font-size:29px}
 .the-tien button p{margin-top:2px}
@@ -194,10 +194,13 @@ button.font-medium.rounded-lg{font-weight:600}
 .loc-pt{height:34px;font-weight:600}
 .loc-pt[aria-pressed=true]{border:1px solid var(--do)}
 .loc-dm [aria-pressed=true]{color:var(--do)}
-.thanh-tab{background:#fff;box-shadow:0 -1px 0 var(--vien);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* đáy: máy có vạch vuốt thì chừa đúng vùng của máy (34px), máy không có thì đệm 7px. --tab-cao = cả thanh, thứ gì nằm trên thanh đều tính theo nó */
+:root{--day:max(7px,env(safe-area-inset-bottom,0px));--tab-cao:calc(53px + var(--day))}
+.nen-app.pb-16{padding-bottom:calc(var(--tab-cao) + 8px)}
+.thanh-tab{padding-bottom:var(--day);background:#fff;box-shadow:0 -1px 0 var(--vien);backdrop-filter:none;-webkit-backdrop-filter:none}
 .nut-tab{font-weight:500}
 .nut-tab.dang-mo{color:var(--do);font-weight:700}
-.thanh-viec-boc{bottom:calc(60px + env(safe-area-inset-bottom,0px));padding:9px 16px;background:#fff;box-shadow:0 -1px 0 var(--vien),0 -10px 20px -18px rgb(40 10 15/.45);pointer-events:auto}
+.thanh-viec-boc{bottom:var(--tab-cao);padding:9px 16px;background:#fff;box-shadow:0 -1px 0 var(--vien),0 -10px 20px -18px rgb(40 10 15/.45);pointer-events:auto}
 .thanh-viec{grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0;border-radius:0;background:none;box-shadow:none}
 .vc{font-size:13.5px;font-weight:600;gap:5px;color:rgb(var(--n-800))}
 .vc svg{width:16px;height:16px}
@@ -282,5 +285,8 @@ button.font-medium.rounded-lg.bg-white,.loc-pt{border:0;background:linear-gradie
 .hd::after{box-shadow:inset 0 -6px 9px -4px rgb(0 0 0/.24),inset 0 -1.5px 1px rgb(255 255 255/.35)}
 .o-hinh,.o-hinh .bieu{width:72px!important;height:72px!important}
 /* màn Thu Chi có thanh bốn nút: dòng báo nằm trên thanh đó, không che nút */
-body:has(.thanh-viec-boc) .bao-nho{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
-body:has(.thanh-viec-boc) .bao-mang{bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
+.bao-nho{bottom:calc(var(--tab-cao) + 20px)}
+body:has(.thanh-viec-boc) .bao-nho{bottom:calc(var(--tab-cao) + 104px)}
+body:has(.thanh-viec-boc) .bao-mang{bottom:calc(var(--tab-cao) + 70px)!important}
+/* lịch Việc: mốc trang sức, Lab xếp dọc ở góc trái, không đè số ngày */
+.lich-moc>.bt{width:12px!important;height:12px!important;margin:0!important}

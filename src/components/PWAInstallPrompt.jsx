@@ -66,7 +66,7 @@ export default function PWAInstallPrompt() {
   if (!showPrompt) return null
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 sm:left-auto sm:right-4 sm:w-80 fade-in">
+    <div className="bao-nho fixed bottom-20 left-4 right-4 z-50 sm:left-auto sm:right-4 sm:w-80 fade-in">
       <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-4">
         <div className="flex items-start gap-3">
           <div className="p-2 bg-green-100 rounded-xl">

@@ -52,6 +52,13 @@ describe('Emoji hiện thành hình, dữ liệu giữ nguyên', () => {
   })
 })
 
+describe('Đáy màn trên iPhone', () => {
+  it('có viewport-fit=cover, không thì iPhone báo vùng an toàn = 0 và thanh dưới dính sát mép', () => {
+    expect(doc('index.html')).toMatch(/name="viewport"[^>]*viewport-fit=cover/)
+    expect(css).toMatch(/--day:max\(7px,env\(safe-area-inset-bottom/); expect(css).toMatch(/\.thanh-tab\{padding-bottom:var\(--day\)/)
+  })
+})
+
 describe('Tên app và màn mở', () => {
   it('trang gốc, manifest, thông báo: đều là Linh Mai, có màn mở', () => {
     const h = doc('index.html'), m = JSON.parse(doc('public/manifest.json'))
