@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",
+    "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.39.0",
     "@tiptap/extension-color": "^2.27.3",
     "@tiptap/extension-highlight": "^2.27.3",
@@ -34,7 +35,6 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@phosphor-icons/react": "^2.1.10",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.16",
     "jsdom": "^25.0.1",

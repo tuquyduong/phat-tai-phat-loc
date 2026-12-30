@@ -1,0 +1,63 @@
+// Giao diện gốm men đỏ và bộ thay emoji bằng hình: hình đủ, màu đủ, dữ liệu không bị đổi, tên app là Linh Mai.
+import { describe, it, expect } from 'vitest'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import React from 'react'
+import { renderToStaticMarkup as ve } from 'react-dom/server'
+import { HINH, co, kieu } from '../src/bieu/bang'
+import { EMOJI_GROUPS } from '../src/components/EmojiPick'
+import Bieu from '../src/components/shared/Bieu'
+
+const doc = f => readFileSync(f, 'utf8')
+const css = doc('src/giao_dien/mau.css') + doc('src/giao_dien/giao_dien.css')
+const moiTep = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? moiTep(join(d, e.name)) : /\.jsx?$/.test(e.name) ? [join(d, e.name)] : [])
+
+describe('Màu và hình', () => {
+  it('mọi biến màu đang dùng đều có giá trị', () => {
+    const co = new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))
+    const thieu = [...new Set([...(css + doc('src/index.css')).matchAll(/var\((--[a-z0-9-]+)\)/g)].map(m => m[1]))].filter(v => !co.has(v))
+    expect(thieu).toEqual([])
+    for (const k of 'npgrbvk') for (const n of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]) expect(co.has(`--${k}-${n}`), `--${k}-${n}`).toBe(true)
+  })
+  it('mọi tệp hình trong CSS đều có thật', () => {
+    const ds = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => join('src/giao_dien', m[1]))
+    expect(ds.length).toBeGreaterThan(5); expect(ds.filter(f => !existsSync(f))).toEqual([])
+  })
+  it('mọi emoji trong bảng chọn và bảng đổi đều có hình', () => {
+    const chon = EMOJI_GROUPS.flatMap(([, s]) => typeof s === 'string' ? s.split(' ') : s).filter(Boolean)
+    expect(chon.length).toBeGreaterThan(50)
+    expect([...new Set(chon)].filter(e => !ve(<Bieu e={e} />).includes('background-image'))).toEqual([])
+    expect(Object.values(HINH).filter(k => !co(k))).toEqual([])
+    for (const k of ['home', 'expenses', 'lab', 'jewelry', 'viec']) expect(kieu(k, true).backgroundSize).toBe('100% 100%')
+  })
+  it('không dùng color-mix (iPhone đời cũ hiện nút trong suốt)', () => expect(css).not.toContain('color-mix'))
+})
+
+describe('Emoji hiện thành hình, dữ liệu giữ nguyên', () => {
+  it('chữ trên màn: thay emoji, giữ đủ chữ', () => {
+    const h = ve(<p>💰 Tiền chợ 🥬 hôm nay</p>)
+    expect(h.replace(/<[^>]+>/g, '')).toBe(' Tiền chợ  hôm nay'); expect(h.match(/class="bt"/g)).toHaveLength(2)
+  })
+  it('ô nhập, vùng gõ, ô chọn: không bị đụng vào giá trị', () => {
+    expect(ve(<input defaultValue="🍜 Phở" />)).toContain('value="🍜 Phở"')
+    expect(ve(<textarea defaultValue="🍜 Phở" />)).toContain('🍜 Phở')
+    expect(ve(<select defaultValue="🍜"><option value="🍜">🍜 Ăn uống</option></select>)).toMatch(/value="🍜"[^>]*>Ăn uống</)
+  })
+  it('emoji lạ chưa có hình thì hiện như cũ, số và dấu tiền không đổi', () => {
+    expect(ve(<Bieu e="🦄" />)).toContain('🦄'); expect(ve(<b>1.234.567đ · −5% → 3</b>).replace(/<[^>]+>/g, '')).toMatch(/^1\.234\.567đ · −5% .? ?3$/)
+  })
+})
+
+describe('Tên app và màn mở', () => {
+  it('trang gốc, manifest, thông báo: đều là Linh Mai, có màn mở', () => {
+    const h = doc('index.html'), m = JSON.parse(doc('public/manifest.json'))
+    expect(h).toContain('id="mo"'); expect(h).toContain('content="Linh Mai"'); expect(m.short_name).toBe('Linh Mai')
+    for (const i of m.icons) expect(existsSync('public' + i.src), i.src).toBe(true)
+    for (const f of ['index.html', 'public/manifest.json', 'public/sw.js']) expect(doc(f), f).not.toContain('Chi Mai')
+  })
+  it('không còn chữ Chi Mai hiện trên màn', () => {
+    const con = moiTep('src').flatMap(f => doc(f).split('\n').filter(d => d.includes('Chi Mai') && !/^\s*(\/\/|\*|\{?\/\*)/.test(d) && !/\/\/.*Chi Mai/.test(d)).map(d => f + ': ' + d.trim().slice(0, 80)))
+    expect(con).toEqual([])
+  })
+  it('main.jsx bỏ màn mở sau khi app dựng xong', () => expect(doc('src/main.jsx')).toMatch(/getElementById\('mo'\)[\s\S]*mo\.remove\(\)/))
+})

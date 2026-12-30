@@ -1,6 +1,6 @@
 // Supabase mẫu cho bản demo: bảng mẫu + lọc cơ bản, để từng màn hiện như đang dùng thật.
 import { taoGia } from '../bai_thu/supabase_gia'
-import { BANG } from './dep/duLieuMau'
+import { BANG } from './duLieuMau'
 function hoi(bang) {
   let ds = [...(BANG[bang] || [])], mot = false, viec = 'select', gui = null
   const loc = f => { ds = ds.filter(f); return q }

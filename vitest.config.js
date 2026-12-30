@@ -1,10 +1,12 @@
 // Bài thử tự động. `npm run build` luôn chạy bài thử trước (prebuild): bài nào hỏng thì KHÔNG dựng được bản mới,
 // Render giữ nguyên bản đang chạy. Bài thử dùng Supabase giả, không bao giờ chạm dữ liệu thật.
 import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
+import { thay, reactLM } from './vite.config.js'
 
 export default defineConfig({
-  plugins: [react()],
+  // cùng bộ thay thế với app thật, để bài thử chạy đúng thứ người dùng thấy
+  resolve: { alias: thay },
+  plugins: [reactLM()],
   test: {
     include: ['bai_thu/**/*.test.{js,jsx}'],
     environment: 'jsdom',

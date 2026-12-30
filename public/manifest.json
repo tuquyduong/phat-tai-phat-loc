@@ -1,11 +1,11 @@
 {
   "name": "Linh Mai - Phát Tài Phát Lộc",
   "short_name": "Linh Mai",
-  "description": "Quản lý đơn hàng Linh Mai",
+  "description": "Thu chi, Lab, trang sức, việc nhà và báo cáo quán",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#22c55e",
+  "background_color": "#cc2231",
+  "theme_color": "#b91d2a",
   "orientation": "portrait-primary",
   "icons": [
     {

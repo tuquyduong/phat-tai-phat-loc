@@ -1,4 +1,4 @@
-// Mọi chữ hiện trên màn đi qua đây: gặp emoji thì thay bằng hình của Chi Mai (không đụng dữ liệu, không đụng chỗ gọi).
+// Mọi chữ hiện trên màn đi qua đây: gặp emoji thì thay bằng hình của Linh Mai (không đụng dữ liệu, không đụng chỗ gọi).
 import * as R from 'react/jsx-runtime'
 import { HINH, CHU, CHAM, NET, bo, kieu } from '../bang'
 const E = '(?:\\p{Extended_Pictographic}|[\\u2190-\\u21FF\\u2300-\\u23FF\\u25A0-\\u27BF\\u2B00-\\u2BFF])'

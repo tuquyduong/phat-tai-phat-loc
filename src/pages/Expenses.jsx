@@ -307,15 +307,15 @@ export default function Expenses() {
           <p className="text-[11px] text-gray-400 mb-2">Ròng đầu tháng {moneyFull(openBal.total)} → cuối tháng {moneyFull(closeBal.total)}</p>
           <div className="flex gap-1.5">
             <button onClick={() => setRecon({ kind: 'cash' })} aria-label="Đối soát tiền mặt" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <Bieu k="tien-t" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">Tiền mặt</p>
+              <Bieu k="tien" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">Tiền mặt</p>
               <p className={`text-xs font-bold ${closeBal.cash>=0?'text-amber-300':'text-red-300'}`}>{formatMoney(closeBal.cash)}</p>
             </button>
             <button onClick={() => setShowAccounts(true)} aria-label="Tài khoản ngân hàng" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <Bieu k="bank-t" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">{accounts.length ? `${accounts.length} tài khoản` : 'Tài khoản'}</p>
+              <Bieu k="bank" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">{accounts.length ? `${accounts.length} tài khoản` : 'Tài khoản'}</p>
               <p className={`text-xs font-bold ${closeBal.transfer>=0?'text-blue-300':'text-red-300'}`}>{formatMoney(closeBal.transfer)}</p>
             </button>
             <button onClick={() => setShowCards(true)} aria-label="Thẻ tín dụng" className="flex-1 bg-white/10 rounded-lg px-2 py-1.5 text-center active:bg-white/20">
-              <Bieu k="the-t" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">Nợ thẻ</p>
+              <Bieu k="the" size={24} className="mx-auto"/><p className="text-[11px] text-gray-300">Nợ thẻ</p>
               <p className={`text-xs font-bold ${closeBal.credit<=0?'text-green-300':'text-red-300'}`}>{closeBal.credit>0?'-':''}{formatMoney(Math.abs(closeBal.credit))}</p>
             </button>
           </div>

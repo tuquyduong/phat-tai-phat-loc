@@ -69,9 +69,6 @@ export default function AppShell() {
     return () => { alive = false; sub.subscription.unsubscribe(); window.removeEventListener('online', load) }
   }, [])
 
-  // Màu của từng khu (phương án C) đổi theo màn đang mở
-  useEffect(() => { document.documentElement.dataset.khu = activeModule }, [activeModule])
-
   // Load module config
   useEffect(() => {
     if (!isAuthenticated) return
