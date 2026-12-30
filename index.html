@@ -26,6 +26,14 @@
     <div id="root"></div>
     <!-- Màn mở: hiện ngay khi trang tải, main.jsx bỏ đi khi app dựng xong -->
     <div class="mo" id="mo" aria-hidden="true"><div class="mo-hoa"></div><p class="mo-ten">Linh Mai</p><p class="mo-chu">Phát tài, phát lộc</p><div class="mo-vach"></div></div>
+    <script>
+      // Mạng yếu, tệp chương trình chưa về: quá 12 giây thì cho nút tải lại thay vì đứng ở màn mở
+      setTimeout(function () {
+        var m = document.getElementById('mo'); if (!m) return
+        var b = document.createElement('button'); b.className = 'mo-lai'; b.textContent = 'Mạng chậm, chạm để tải lại'
+        b.onclick = function () { location.reload() }; m.removeAttribute('aria-hidden'); m.appendChild(b)
+      }, 12000)
+    </script>
     <script type="module" src="/src/main.jsx"></script>
     
     <!-- Register Service Worker -->

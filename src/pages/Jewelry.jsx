@@ -618,7 +618,7 @@ function KhoTab({ items: jewelry, categories = DEFAULT_CATEGORIES, onSelect, onA
                     {item.category}
                   </span>
                   {item.trip_name && (
-                    <span className="absolute bottom-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-green-600/80 text-white">
+                    <span className="absolute bottom-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-700/80 text-white">
                       ✈
                     </span>
                   )}
@@ -1375,8 +1375,8 @@ function DayHeader({ day, today, yday, open, onToggle, amount, green = false, me
           {note && <span className={`font-semibold whitespace-nowrap ${noteClass}`}>{note}</span>}
         </div>
         <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1.5">
-          <div className={`h-full rounded-full overflow-hidden ${green ? 'bg-green-600' : 'bg-red-300'}`} style={{ width: fill }}>
-            {!green && <div className="h-full bg-green-600" style={{ width: paidPct }}/>}
+          <div className={`h-full rounded-full overflow-hidden ${green ? 'bg-emerald-500' : 'bg-red-300'}`} style={{ width: fill }}>
+            {!green && <div className="h-full bg-emerald-500" style={{ width: paidPct }}/>}
           </div>
         </div>
       </div>
@@ -1599,7 +1599,7 @@ function BcTab({ stats, sales = [], jewelry = [], toast, onPatch, onEditSale }) 
             {rev.revenue > 0 && (
               <>
                 <div className="h-2 bg-red-300 rounded-full overflow-hidden mt-2.5">
-                  <div className="h-full bg-green-600" style={{ width: pctOf(rev.got, rev.revenue) }}/>
+                  <div className="h-full bg-emerald-500" style={{ width: pctOf(rev.got, rev.revenue) }}/>
                 </div>
                 <div className="flex justify-between gap-2 mt-1.5 text-xs font-semibold">
                   <span className="text-green-700">Đã thu {moneyFull(rev.got)}</span>
@@ -1994,7 +1994,7 @@ function DetailPanel({ item, sales, trips, onSell, onEdit, onDelete, onChanged, 
           {item.category}
         </div>
         {tripName && (
-          <div className="absolute bottom-2 left-2 text-[9px] px-2 py-0.5 rounded-full bg-green-600/80 text-white">
+          <div className="absolute bottom-2 left-2 text-[9px] px-2 py-0.5 rounded-full bg-emerald-700/80 text-white">
             ✈ {tripName}
           </div>
         )}
@@ -2872,7 +2872,7 @@ function JewelryForm({ isOpen, onClose, item, mode = 'in_stock', trips, categori
             <label className="text-[11px] text-gray-500 block mb-1">Loại *</label>
             <select value={form.category} onChange={e=>f('category',e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white">
-              {categories.map(c => <option key={c}>{c}</option>)}
+              {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
         </div>

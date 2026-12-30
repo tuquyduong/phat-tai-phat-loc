@@ -1,16 +1,16 @@
 from icon import *
 import subprocess, os
-G='/home/claude/phat-tai-phat-loc/src/bieu/'; R='/home/claude/phat-tai-phat-loc/demo/dep/gom/'; os.makedirs(R,exist_ok=True)
+G='/home/claude/phat-tai-phat-loc/src/bieu/'; R='/home/claude/phat-tai-phat-loc/src/giao_dien/gom/'; os.makedirs(R,exist_ok=True)
 ten={}
 
 
 j=subprocess.run(['node','-e',f'const m=require("/home/claude/ic/mau.js"),K={{"#e5404a":"do","#ea3f83":"do","#f26a21":"vang","#f0a000":"vang","#a3602f":"vang","#12a066":"luc","#0c9f9f":"luc","#1f86ea":"lam","#7a55ee":"lam"}};console.log(JSON.stringify(Object.fromEntries({json.dumps(T["ten"])}.map(t=>[t,K[m(t)[0]]]))))'],capture_output=True,text=True); M=json.loads(j.stdout); M['hc_bac']='trang'; M['hc_dong']='do'
-im=Image.open('/tmp/mask.png'); S=144; to=Image.new('RGBA',(S*T['cot'],S*T['hang']))
+im=Image.open('/tmp/mask.png'); S=112; to=Image.new('RGBA',(S*T['cot'],S*T['hang']))
 LON='home expenses lab jewelry viec tqd tien bank the'.split()
 for i,t in enumerate(T['ten']):
     c,r=i%T['cot'],i//T['cot']; g=ghep(*bieu(*tach(im.crop((c*C,r*C,c*C+C,r*C+C))),M[t])); to.paste(g.resize((S,S),Image.LANCZOS),(c*S,r*S))
     if t in LON:
-        g.resize((192,192),Image.LANCZOS).save(f'{R}../../../src/bieu/loi/{t}.webp',quality=92,method=5)
+        g.resize((192,192),Image.LANCZOS).save(f'{G}loi/{t}.webp',quality=92,method=5)
 to.save(G+'to_chung.webp',quality=90,method=5); print(os.path.getsize(G+'to_chung.webp'),{k:sum(v==k for v in M.values()) for k in MEN})
 # ô gốm tráng men, hình nổi bằng sứ trắng
 def o(t,m,n=288):
@@ -24,7 +24,6 @@ def o(t,m,n=288):
 for t,m in (('jewelry','do'),('expenses','luc'),('lab','lam'),('tqd','vang'),('viec','lam')): o(t,m).resize((192,192),Image.LANCZOS).save(f'{R}o_{t}.webp',quality=92,method=5)
 # bông mai gốm cho màn mở
 import re
-svg=open('/home/claude/phat-tai-phat-loc/demo/dep/canh/bong_a.svg').read()
 P="M0 0C-7.6-3.6-9.4-13-4.4-17.2-2.6-18.8-.9-18.2 0-16.6.9-18.2 2.6-18.8 4.4-17.2 9.4-13 7.6-3.6 0 0z"
 nh=''.join(f'<circle cx="{6.4*np.cos(a):.2f}" cy="{6.4*np.sin(a):.2f}" r="1.05" fill="#0000ff"/>' for a in np.arange(10)*2*np.pi/10)
 open('/tmp/b.html','w').write(f'<style>*{{margin:0}}</style><svg width="576" height="576" viewBox="-22 -21 44 44">'+''.join(f'<path transform="rotate({i*72})" d="{P}" fill="#ff0000" stroke="transparent"/>' for i in range(5))+f'<circle r="3.6" fill="#0000ff"/>{nh}</svg>')

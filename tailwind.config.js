@@ -20,7 +20,7 @@ export default {
   theme: {
     extend: {
       fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] },
-      colors: { ...colors, accent: { orange: '#f97316', red: '#ef4444', blue: '#3b82f6' } },
+      colors: { ...colors, lam: '#2166e0', accent: { orange: '#f97316', red: '#ef4444', blue: '#3b82f6' } },
       backgroundColor: {
         green: { ...colors.green, ...nut }, emerald: { ...colors.emerald, 600: nut[600] }, purple: { ...colors.purple, ...nut },
         red: { ...colors.red, 500: colors.red[600] }, blue: { ...colors.blue, 500: colors.blue[600] },

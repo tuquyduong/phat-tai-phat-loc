@@ -43,6 +43,10 @@ describe('Emoji hiện thành hình, dữ liệu giữ nguyên', () => {
     expect(ve(<textarea defaultValue="🍜 Phở" />)).toContain('🍜 Phở')
     expect(ve(<select defaultValue="🍜"><option value="🍜">🍜 Ăn uống</option></select>)).toMatch(/value="🍜"[^>]*>Ăn uống</)
   })
+  it('ô chọn không ghi value: giá trị vẫn là chữ gốc có emoji', () => expect(ve(<select><option>💍 Cưới</option></select>)).toMatch(/value="💍 Cưới"[^>]*>Cưới</))
+  it('emoji có màu da, ghép nhiều hình: không vỡ', () => {
+    expect(ve(<p>👍🏻 ok</p>)).toMatch(/^<p><i class="bt"[^>]*><\/i> ok<\/p>$/); expect(ve(<p>👩🏻‍🍳 bếp</p>)).toBe('<p>👩🏻‍🍳 bếp</p>')
+  })
   it('emoji lạ chưa có hình thì hiện như cũ, số và dấu tiền không đổi', () => {
     expect(ve(<Bieu e="🦄" />)).toContain('🦄'); expect(ve(<b>1.234.567đ · −5% → 3</b>).replace(/<[^>]+>/g, '')).toMatch(/^1\.234\.567đ · −5% .? ?3$/)
   })

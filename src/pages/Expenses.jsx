@@ -331,9 +331,9 @@ export default function Expenses() {
             <p className="text-xs text-red-600 font-medium">Chi</p>
             <p className="text-[13.5px] tracking-tight tabular-nums font-bold text-red-700 mt-0.5">{formatMoney(summary.totalExpense)}</p>
           </div>
-          <div className={`border rounded-xl px-1 py-2.5 text-center ${summary.balance>=0?'bg-blue-50 border-blue-200':'bg-amber-50 border-amber-200'}`}>
-            <p className={`text-xs font-medium ${summary.balance>=0?'text-blue-600':'text-amber-600'}`}>Tháng này</p>
-            <p className={`text-[13.5px] tracking-tight tabular-nums font-bold mt-0.5 ${summary.balance>=0?'text-blue-700':'text-amber-700'}`}>{summary.balance>=0?'+':''}{formatMoney(summary.balance)}</p>
+          <div className={`border rounded-xl px-1 py-2.5 text-center ${summary.balance>=0?'bg-green-50 border-green-200':'bg-amber-50 border-amber-200'}`}>
+            <p className={`text-xs font-medium ${summary.balance>=0?'text-green-600':'text-amber-600'}`}>Tháng này</p>
+            <p className={`text-[13.5px] tracking-tight tabular-nums font-bold mt-0.5 ${summary.balance>=0?'text-green-700':'text-amber-700'}`}>{summary.balance>=0?'+':''}{formatMoney(summary.balance)}</p>
           </div>
         </div>
 

@@ -10,7 +10,7 @@ export const HINH = Object.fromEntries(b.split('|').map(x => x.split(' ')))
 export { CHU }
 export const NET = new Set(['✏', '🗑', '✂', '👁', '📥', '📤', '🖨', '🔍', '🔎', '🔄', '🔁'])
 export const CHAM = { '🟢': '#2e7d4f', '🟡': '#d9a02a', '🟠': '#d2691e', '🔴': '#c0392b', '🔵': '#2f6690', '🟣': '#7b4a8a', '⚫': '#3f332d' }
-export const bo = e => String(e || '').replace(/\uFE0F/g, '')
+export const bo = e => String(e || '').replace(/\uFE0F|\p{Emoji_Modifier}/gu, '')
 export const co = k => k in O || k in LOI
 /** Kiểu nền cho một hình: hình lớn dùng tệp riêng cho nét, hình nhỏ dùng tờ chung */
 export const kieu = (k, lon) => LOI[k] && (lon || !(k in O)) ? { backgroundImage: `url(${LOI[k]})`, backgroundSize: '100% 100%' }

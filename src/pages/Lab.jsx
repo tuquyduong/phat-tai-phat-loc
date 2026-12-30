@@ -1601,7 +1601,7 @@ function IngredientsTab({ ingredients, search, setSearch, onRefresh, toast, focu
                         className={`px-2 py-1 rounded-lg text-xs font-bold
                           ${level === 'out'  ? 'bg-red-50 text-red-600 border border-red-200'
                           : level === 'warn' ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                             : 'bg-green-50 text-green-700 border border-green-200'}`}>
+                                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
                         {formatStock(i.stock_qty, i.unit)} {i.unit}
                       </button>
                     )}

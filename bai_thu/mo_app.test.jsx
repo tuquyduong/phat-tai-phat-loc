@@ -44,6 +44,26 @@ describe('Tài khoản Linh / Mai', () => {
   })
 })
 
+describe('Trang chủ: ba con số', () => {
+  const viec = (id, t) => ({ id, title: t, due_date: congNgay(homNayVN(), -1), done: false, shared: true })
+  it('tiền tính tới hết tháng như màn Thu Chi, có số mới hoặc quay lại app thì tự cập nhật', async () => {
+    datLai(phienCua('linh', 'full')); localStorage.setItem('viec_who', 'linh')
+    let tien = 1000000; const moc = []
+    gia.rpc.expense_totals_v3 = a => { moc.push(a.p_before); return [{ type: 'income', payment_method: 'cash', total: tien, amount: tien, sum: tien }] }
+    gia.bang.viec_tasks = [viec('v1', 'Gọi thợ')]
+    await moApp(); await cho(() => hop.querySelector('.hd-so') && hop.textContent.includes('1 việc quá hạn'))
+    const n = new Date(), dauThangSau = new Date(n.getFullYear(), n.getMonth() + 1, 1).toLocaleDateString('sv-SE')
+    expect(moc.at(-1)).toBe(dauThangSau)
+    const cu = hop.querySelector('.hd-so').textContent
+    tien = 9000000; gia.bang.viec_tasks = []; gia.bang.viec_orders = [{ id: 'd1', title: 'Túi giấy', eta: congNgay(homNayVN(), -2), received_at: null }]
+    await act(async () => { window.dispatchEvent(new Event('sb-fresh')) })
+    await cho(() => hop.textContent.includes('Túi giấy') && !hop.textContent.includes('Gọi thợ'))
+    expect(hop.querySelector('.hd-so').textContent).not.toBe(cu); expect(hop.textContent).toContain('1 việc quá hạn')
+    gia.bang.viec_orders = []; await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await cho(() => hop.textContent.includes('Không có việc')); expect(gia.ghi.filter(g => g.viec)).toEqual([]); expect(loi).toEqual([])
+  }, 30000)
+})
+
 describe('Tứ Quý Đường · Báo cáo (đọc qua Supabase, không phải bản demo)', () => {
   const rong = () => ({ dong: {}, cai_dat: {}, gia: {}, moc: [], ghi: [], nhan: {}, noi: {} })
   const mo = async d => {

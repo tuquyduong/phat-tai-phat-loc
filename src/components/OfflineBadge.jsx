@@ -29,7 +29,7 @@ export default function OfflineBadge({ bottom = true }) {
   else if (showSync) { text = '↻ Đang cập nhật…'; cls = 'bg-white text-gray-500 border border-gray-200' }
   if (!text) return null
   return (
-    <div className="fixed inset-x-0 z-[60] flex justify-center pointer-events-none"
+    <div className={`${bottom ? 'bao-mang ' : ''}fixed inset-x-0 z-[60] flex justify-center pointer-events-none`}
       style={bottom ? { bottom: 'calc(70px + env(safe-area-inset-bottom))' } : { top: 'calc(8px + env(safe-area-inset-top))' }}>
       <div className={`px-3 py-1 rounded-full text-[11.5px] font-medium shadow-sm ${cls}`}>{text}</div>
     </div>

@@ -2,7 +2,7 @@
 // HOME PAGE - UPDATED
 // Thêm: Đổi mật khẩu + Backup/Restore
 // ============================================
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Lock, Download, Upload, Database, Eye, EyeOff, LogOut, ChevronRight } from 'lucide-react'
 import Bieu from '../components/shared/Bieu'
 import { getLocalDateString } from '../lib/helpers'
@@ -15,6 +15,7 @@ import {
   supabase,
   loadUsage, readUsageCache, fmtBytes, USAGE_LIMITS,
 } from '../lib/supabase'
+import { onFresh } from '../lib/offline'
 import { useToast } from '../components/Toast'
 import { changePasswordChecked, signOut } from '../lib/auth'
 
@@ -163,7 +164,7 @@ const SKIP_RESTORE = ['viec_push_subs', 'viec_push_sent']
 // Thanh dung lượng: xanh dưới 70%, vàng 70-90%, đỏ trên 90%
 function UsageBar({ label, used, limit, extra, err }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0
-  const color = pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-amber-500' : 'bg-green-500'
+  const color = pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500'
   const text  = pct >= 90 ? 'text-red-600' : pct >= 70 ? 'text-amber-600' : 'text-green-600'
   return (
     <div>
@@ -190,11 +191,26 @@ export default function Home({ onNavigate, activeModules, email }) {
 
   // Ba con số đầu ngày: tiền đang có, quán hôm nay, việc hôm nay. Chỗ nào chưa đọc được thì ẩn chỗ đó
   const [tien, setTien] = useState(null), [quan, setQuan] = useState(null), [viecNay, setViecNay] = useState(null)
+  const lanTai = useRef(0)
   useEffect(() => {
-    const n = getLocalDateString(new Date()), who = getWho()
-    getBalanceAt(n).then(setTien).catch(() => {})
-    nguon.taiSo().then(d => { const h = homNayVN(); if (d?.layLuc) setQuan({ ...baoCao(d.so, d, h, h, h), layLuc: d.layLuc }) }).catch(() => {})
-    if (who) loadAll(who).then(d => { const u = upcoming(d.tasks, n); setViecNay({ tre: u.late.length, ds: [...u.late.map(x => ({ ...x, tre: true })), ...(u.today || [])].slice(0, 3) , nay: (u.today || []).length }) }).catch(() => {})
+    const tai = () => {
+      const lan = ++lanTai.current, moi = f => v => { if (lan === lanTai.current) f(v) }          // lần đọc cũ về muộn thì bỏ
+      const nay = new Date(), n = getLocalDateString(nay), who = getWho()
+      // Tới hết tháng, cùng cách tính với số "Tiền đang có" ở Thu Chi (khoản ghi trước cho ngày tới cũng tính)
+      getBalanceAt(getLocalDateString(new Date(nay.getFullYear(), nay.getMonth() + 1, 0))).then(moi(setTien)).catch(() => {})
+      nguon.taiSo().then(moi(d => { const h = homNayVN(); setQuan(d?.layLuc ? { ...baoCao(d.so, d, h, h, h), layLuc: d.layLuc } : null) })).catch(() => {})
+      if (who) loadAll(who).then(moi(d => {
+        const u = upcoming(d.tasks, n)
+        const hang = (d.orders || []).filter(o => !o.received_at && o.eta && o.eta <= n).map(o => ({ t: { id: 'o' + o.id, title: '📦 ' + o.title }, date: o.eta }))   // hàng đặt tới hẹn: tính như tab Việc
+        const tre = [...u.late, ...hang.filter(x => x.date < n)], hn = [...u.today, ...hang.filter(x => x.date === n)]
+        setViecNay({ tre: tre.length, nay: hn.length, ds: [...tre.map(x => ({ ...x, tre: true })), ...hn].slice(0, 3) })
+      })).catch(() => {})
+    }
+    tai()
+    // Có số mới (đọc nền xong) hoặc quay lại app: đọc lại, không để số cũ mang chữ "hôm nay"
+    const hien = () => { if (document.visibilityState === 'visible') tai() }
+    const go = onFresh(tai); document.addEventListener('visibilitychange', hien)
+    return () => { lanTai.current++; go(); document.removeEventListener('visibilitychange', hien) }
   }, [])
   const d_ = v => Math.round(v || 0).toLocaleString('vi-VN') + 'đ'
   const [moHe, setMoHe] = useState(false)
@@ -508,7 +524,7 @@ export default function Home({ onNavigate, activeModules, email }) {
       <div className="tam max-w-2xl mx-auto">
         <div className="luoi">
           {visibleModules.map(m => (
-            <button key={m.id} onClick={() => onNavigate(m.id)} className="o"><span className="o-hinh"><Bieu k={m.id} size={32} /></span><span>{m.label}</span></button>
+            <button key={m.id} onClick={() => onNavigate(m.id)} className="o" data-k={m.id}><span className="o-hinh"><Bieu k={m.id} size={32} /></span><span>{m.label}</span></button>
           ))}
         </div>
 
@@ -520,7 +536,7 @@ export default function Home({ onNavigate, activeModules, email }) {
 
         {viecNay && <button className="the" onClick={() => onNavigate('viec')}>
           <span className="the-dau"><b>Việc hôm nay</b><span>{viecNay.tre ? `${viecNay.tre} việc quá hạn` : viecNay.nay ? `${viecNay.nay} việc` : 'Không có việc'}</span><ChevronRight size={16} /></span>
-          {viecNay.ds.map(x => <span className="viec-d" key={x.t.id}><i className={x.tre ? 'tre' : ''} />{x.t.title}<em>{x.tre ? 'Quá hạn' : 'Hôm nay'}</em></span>)}
+          {viecNay.ds.map(x => <span className="viec-d" key={x.t.id + x.date}><i className={x.tre ? 'tre' : ''} />{x.t.title}<em>{x.tre ? 'Quá hạn' : 'Hôm nay'}</em></span>)}
         </button>}
 
         <button className="the he-nut" onClick={() => setMoHe(!moHe)} aria-expanded={moHe}><Bieu k="ket" size={26} /><span><b>Cài đặt và sao lưu</b><small>Mật khẩu, dung lượng, tải dữ liệu về máy</small></span><ChevronIcon open={moHe} /></button>

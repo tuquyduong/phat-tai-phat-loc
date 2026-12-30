@@ -79,6 +79,7 @@ button[class*="text-white"] svg [opacity="0.2"]{opacity:.35}
 .dau-man{border:0!important}
 .dau-man :is(.text-gray-300,.text-gray-400,.text-gray-500,.text-gray-600,.text-gray-700,.text-gray-800,.text-purple-600,.text-purple-700,.text-green-600,.text-green-700,.text-blue-600){color:#fbe6bd}
 .mo{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .5s}
+.mo-lai{margin-top:26px;min-height:46px;padding:0 20px;border-radius:14px;background:#fff;color:rgb(var(--p-700));font-weight:600;font-size:15px}
 .mo.xong{opacity:0;pointer-events:none}
 .mo-hoa{width:118px;height:118px;background:var(--bong) center/contain no-repeat;animation:no .7s cubic-bezier(.2,.8,.2,1) both}
 .mo-ten{font-size:52px;line-height:1.2;margin:14px 0 0}
@@ -196,7 +197,7 @@ button.font-medium.rounded-lg{font-weight:600}
 .thanh-tab{background:#fff;box-shadow:0 -1px 0 var(--vien);backdrop-filter:none;-webkit-backdrop-filter:none}
 .nut-tab{font-weight:500}
 .nut-tab.dang-mo{color:var(--do);font-weight:700}
-.thanh-viec-boc{bottom:calc(var(--tab,53px) + env(safe-area-inset-bottom,0px));padding:9px 16px;background:#fff;box-shadow:0 -1px 0 var(--vien),0 -10px 20px -18px rgb(40 10 15/.45);pointer-events:auto}
+.thanh-viec-boc{bottom:calc(60px + env(safe-area-inset-bottom,0px));padding:9px 16px;background:#fff;box-shadow:0 -1px 0 var(--vien),0 -10px 20px -18px rgb(40 10 15/.45);pointer-events:auto}
 .thanh-viec{grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0;border-radius:0;background:none;box-shadow:none}
 .vc{font-size:13.5px;font-weight:600;gap:5px;color:rgb(var(--n-800))}
 .vc svg{width:16px;height:16px}
@@ -250,13 +251,15 @@ button.w-12.rounded-full:not(.fixed).bg-purple-600,[role=switch].w-12.bg-purple-
 .hd::after{background:var(--canh) right top/cover no-repeat}
 :is(.hd-so,.hd-ten,.the-tien .text-2xl,.the-chinh>p){text-shadow:0 1px 0 rgb(255 255 255/.18)}
 :is(.the-tien,.the-chinh){background:var(--canh-the) right top/cover no-repeat,var(--troi)!important;border-radius:22px!important;box-shadow:inset 0 2px 1px rgb(255 255 255/.55),inset 0 -5px 8px -3px rgb(0 0 0/.25),var(--bong-the)!important}
-.the,.luoi,.bg-white.rounded-xl,.bg-white.rounded-2xl,.grid.grid-cols-3.gap-2.mb-3:has(>.border.rounded-xl),button.w-full.bg-blue-50.rounded-xl{background-image:linear-gradient(180deg,#fff,#fbfcfe 70%,rgb(var(--n-50)))!important;box-shadow:var(--su),0 0 0 1px rgb(var(--n-200)/.7),var(--bong-the)!important}
+.the,.luoi,.bg-white.rounded-xl,.bg-white.rounded-2xl,button.w-full.bg-blue-50.rounded-xl{background-image:linear-gradient(180deg,#fff,#fbfcfe 70%,rgb(var(--n-50)))!important;box-shadow:var(--su),0 0 0 1px rgb(var(--n-200)/.7),var(--bong-the)!important}
+/* luật có :has() để riêng: iPhone dưới 15.4 không hiểu thì chỉ bỏ dòng này */
+.grid.grid-cols-3.gap-2.mb-3:has(>.border.rounded-xl){background-image:linear-gradient(180deg,#fff,#fbfcfe 70%,rgb(var(--n-50)))!important;box-shadow:var(--su),0 0 0 1px rgb(var(--n-200)/.7),var(--bong-the)!important}
 .the-tien button,.the-chinh>div{background-image:linear-gradient(180deg,#fff,rgb(var(--n-50)))!important;box-shadow:var(--su),0 6px 12px -8px rgb(0 0 0/.45)!important}
 .o-hinh{background:none!important;box-shadow:none;margin:-6px 0 -5px;border-radius:0}
-.o:nth-child(1) .bieu{background-image:url(./gom/o_jewelry.webp)!important}
-.o:nth-child(2) .bieu{background-image:url(./gom/o_expenses.webp)!important}
-.o:nth-child(3) .bieu{background-image:url(./gom/o_lab.webp)!important}
-.o:nth-child(4) .bieu{background-image:url(./gom/o_tqd.webp)!important}
+.o[data-k=jewelry] .bieu{background-image:url(./gom/o_jewelry.webp)!important}
+.o[data-k=expenses] .bieu{background-image:url(./gom/o_expenses.webp)!important}
+.o[data-k=lab] .bieu{background-image:url(./gom/o_lab.webp)!important}
+.o[data-k=tqd] .bieu{background-image:url(./gom/o_tqd.webp)!important}
 .quan>.bieu{background-image:url(./gom/o_tqd.webp)!important;background-color:transparent;padding:0;width:52px!important;height:52px!important;margin:-3px -3px -3px -5px}
 .he-nut>.bieu{background-color:transparent}
 :is(button,span).bg-green-500,:is(button,span).bg-green-600,:is(button,span).bg-purple-500,:is(button,span).bg-purple-600,button.bg-emerald-600,button.bg-gray-800,button.bg-red-500,.dau-man :is(button,span):is(.bg-green-500,.bg-green-600,.bg-purple-500,.bg-purple-600,.bg-gray-800,.bg-emerald-600),.vc-chi,.loc-pt[aria-pressed=true]{background:var(--nut)!important;box-shadow:var(--men),0 5px 10px -6px var(--do3)!important;color:#fff!important}
@@ -278,3 +281,6 @@ button.font-medium.rounded-lg.bg-white,.loc-pt{border:0;background:linear-gradie
 .hd,.hd::after{border-radius:0 0 30px 30px}
 .hd::after{box-shadow:inset 0 -6px 9px -4px rgb(0 0 0/.24),inset 0 -1.5px 1px rgb(255 255 255/.35)}
 .o-hinh,.o-hinh .bieu{width:72px!important;height:72px!important}
+/* màn Thu Chi có thanh bốn nút: dòng báo nằm trên thanh đó, không che nút */
+body:has(.thanh-viec-boc) .bao-nho{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
+body:has(.thanh-viec-boc) .bao-mang{bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}

@@ -580,19 +580,19 @@ function Calendar({ month, setMonth, today, tasks, cfg, onOpen, marks = {}, show
         <button onClick={() => shift(1)} className="w-11 h-11 rounded-full text-2xl text-gray-500 active:bg-gray-100" aria-label="Tháng sau">›</button>
       </div>
       <div className="grid grid-cols-7 gap-1">
-        {WD.map(w => <div key={w} className={`text-center text-xs pb-1 ${w === 'CN' ? 'text-red-400' : 'text-gray-400'}`}>{w}</div>)}
+        {WD.map(w => <div key={w} className={`text-center text-xs pb-1 ${w === 'CN' ? 'text-red-600' : 'text-gray-400'}`}>{w}</div>)}
         {cells.map(d => {
           const iso = getLocalDateString(d), L = lunarOf(iso), out = d.getMonth() !== m - 1
           const trai = isTraiDay(iso, cfg), isToday = iso === today, ts = byDay[iso] || []
           const open = ts.filter(x => !x.done).length
-          const mark = open ? (iso < today ? 'bg-red-500' : 'bg-purple-500') : ts.length ? 'bg-emerald-400' : ''
+          const mark = open ? (iso < today ? 'bg-red-500' : 'bg-lam') : ts.length ? 'bg-emerald-400' : ''
           return (
             <button key={iso} onClick={() => onOpen(iso)}
               className={`relative rounded-xl flex flex-col items-center justify-center min-h-[50px] border-[1.5px] active:scale-95 transition-transform
                 ${isToday ? `border-purple-600 border-2 shadow-sm ${trai ? 'bg-emerald-50' : 'bg-purple-50'}` : trai ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-transparent'} ${out ? 'opacity-35' : ''}`}
               aria-label={`Ngày ${d.getDate()}, ${L.day} tháng ${L.month} âm${trai ? ', ngày trai' : ''}${showHair && hairOf(iso)?.good ? ', ngày tốt cắt tóc' : ''}${open ? `, ${open} việc` : ''}${marks[iso] ? ', có mốc Trang sức/Lab' : ''}${etaDays.has(iso) ? ', có hàng đặt đang về' : ''}${flags[iso] ? ', có hạn kế hoạch' : ''}${cycMarks[iso] ? ', có mốc chu kỳ thuốc' : ''}`}>
-              <span className={`text-base font-semibold leading-none ${isToday ? 'bg-purple-600 text-white w-7 h-7 rounded-full flex items-center justify-center' : d.getDay() === 0 ? 'text-red-500' : 'text-gray-900'}`}>{d.getDate()}</span>
-              <span className={`text-[11px] leading-tight mt-0.5 ${trai ? 'text-emerald-700 font-semibold' : L.day === 1 || L.day === 15 ? 'text-orange-700 font-semibold' : 'text-orange-600/80'}`}>{lunarLabel(L)}</span>
+              <span className={`text-base font-semibold leading-none ${isToday ? 'bg-purple-600 text-white w-7 h-7 rounded-full flex items-center justify-center' : d.getDay() === 0 ? 'text-red-600' : 'text-gray-900'}`}>{d.getDate()}</span>
+              <span className={`text-[11px] leading-tight mt-0.5 ${trai ? 'text-emerald-700 font-semibold' : L.day === 1 || L.day === 15 ? 'text-orange-700 font-semibold' : 'text-orange-700'}`}>{lunarLabel(L)}</span>
               {showHair && hairOf(iso)?.good && <span className="absolute bottom-0.5 right-1 text-[10px] leading-none font-bold text-red-600" aria-hidden="true">✂</span>}
               {(marks[iso]?.jewelry || marks[iso]?.lab) && <span className="absolute top-0.5 left-1 text-[9px] leading-none" aria-hidden="true">{marks[iso].jewelry ? '💎' : ''}{marks[iso].lab ? '🧪' : ''}</span>}
               {etaDays.has(iso) && <span className="absolute top-0.5 right-1 text-[10px] leading-none" aria-hidden="true">📦</span>}
@@ -604,7 +604,7 @@ function Calendar({ month, setMonth, today, tasks, cfg, onOpen, marks = {}, show
       </div>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-500">
         <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2.5 h-2.5 rounded bg-emerald-50 border border-emerald-300"/>ngày trai</span>
-        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-purple-500"/>có việc</span>
+        <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-lam"/>có việc</span>
         <span className="flex items-center gap-1 whitespace-nowrap"><i className="w-2 h-2 rounded-full bg-red-500"/>sót</span>
         <span className="whitespace-nowrap">📦 hàng đặt</span>
         <span className="whitespace-nowrap">💎🧪 mốc</span>
