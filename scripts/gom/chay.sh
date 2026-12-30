@@ -1,0 +1,1 @@
+for m in trang lam luc do vang; do ./v/bin/python canh.py $m ra/${m}_dau.png 936 600 24 dau; ./v/bin/python canh.py $m ra/${m}_the.png 860 500 24 the; ./v/bin/python canh.py $m ra/${m}_mo.png 624 1350 22 mo; done >/dev/null 2>ra/loi.txt; echo xong > ra/xong
